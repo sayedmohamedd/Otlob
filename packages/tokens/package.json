@@ -1,0 +1,11 @@
+{
+  "name": "@dar/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Crimson design tokens: one 11-step lightness ladder per hue, plus type, space, radius and motion.",
+  "exports": {
+    "./theme.css": "./theme.css",
+    ".": "./theme.css"
+  },
+  "files": ["theme.css"]
+}

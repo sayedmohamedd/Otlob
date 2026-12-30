@@ -1,0 +1,17 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+minimumReleaseAgeExclude:
+  - '@fontsource/ibm-plex-mono@6.0.2'
+  - '@fontsource/ibm-plex-sans-arabic@6.0.1'
+  - '@fontsource/ibm-plex-sans@6.0.2'
+
+onlyBuiltDependencies:
+  - '@prisma/client'
+  - '@prisma/engines'
+  - prisma
+  - esbuild
+  - '@tailwindcss/oxide'
+  - sharp
+  - unrs-resolver

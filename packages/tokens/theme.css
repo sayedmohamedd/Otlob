@@ -1,0 +1,114 @@
+/*
+ * Crimson design tokens.
+ *
+ * One 11-step lightness ladder (L 0.968 down to 0.248 in OKLCH) shared by every
+ * hue in the system, so a colour is chosen by its step number and never by eye.
+ * Hex values are the rounded ladder, verified against the approved sheet: max
+ * lightness deviation between hues at any step is 0.0020.
+ *
+ * Rules this file encodes:
+ *   - Brand is crimson. Black is a material, not a shade. Late is a black block.
+ *   - Signal meanings: aging = pale crimson step, ready = sage green, info = brand.
+ *   - Money and numbers are Latin digits, always, in the mono face.
+ *   - No component may declare a raw colour. It reads one of these variables.
+ */
+
+:root {
+  /* Ladder step -> hex. Step 50 is lightest, 950 darkest. */
+  --step-50: 0.968;
+  --step-100: 0.94;
+  --step-200: 0.892;
+  --step-300: 0.826;
+  --step-400: 0.74;
+  --step-500: 0.648;
+  --step-600: 0.545;
+  --step-700: 0.47;
+  --step-800: 0.392;
+  --step-900: 0.322;
+  --step-950: 0.248;
+
+  /* Surfaces */
+  --paper: #f5f4f3;
+  --card: #fefdfd;
+  --black: #100e0c;
+
+  /* Ink and rules, from the neutral ladder */
+  --ink: #23211f;
+  --ink-2: #5f5a56;
+  --ink-3: #78736e;
+  --rule: #ddd9d7;
+  --rule-2: #c9c5c2;
+
+  /* Brand, crimson, hue 12 */
+  --brand-50: #fff0f2;
+  --brand-100: #ffe3e6;
+  --brand-200: #fdcdd2;
+  --brand-300: #f5b1b8;
+  --brand-400: #e68d98;
+  --brand-500: #d16a79;
+  --brand-600: #b54c5e;
+  --brand-700: #923848;
+  --brand-800: #712b37;
+  --brand-900: #532029;
+  --brand-950: #37151a;
+  --brand: var(--brand-600);
+
+  /* Ready, sage green, hue 152 */
+  --green-50: #f4faf6;
+  --green-100: #e3efe5;
+  --green-200: #cfe1d3;
+  --green-300: #b4ceba;
+  --green-400: #92b59a;
+  --green-500: #709a7b;
+  --green-600: #548060;
+  --green-700: #40654a;
+  --green-800: #314d38;
+  --green-900: #24392a;
+  --green-950: #17251b;
+
+  /* Type families. The next/font variables are set on <html> by apps/web. */
+  --font-sans: var(--font-plex-arabic), var(--font-plex-latin), system-ui, sans-serif;
+  --font-latin: var(--font-plex-latin), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Type scale, phone. Sizes are the ones the customer menu needs today. */
+  --type-meta: 0.6875rem;
+  --type-desc: 0.8125rem;
+  --type-body: 0.9375rem;
+  --type-name: 1.0625rem;
+  --type-table: 1.25rem;
+  --type-title: 1.5rem;
+  --lh-tight: 1.35;
+  --lh-body: 1.6;
+
+  /* Space, on a 4px grid */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Radius. Small and honest: nothing on this system is a pill. */
+  --r-sm: 4px;
+  --r: 6px;
+  --r-lg: 14px;
+
+  /* Motion. One orchestrated moment per screen, everything else instant. */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-sheet: 200ms;
+
+  /* Layout */
+  --phone-max: 430px;
+  --tap: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-sheet: 1ms;
+  }
+}

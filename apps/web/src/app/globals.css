@@ -14,6 +14,8 @@
   --color-ink-3: var(--ink-3);
   --color-rule: var(--rule);
   --color-rule-2: var(--rule-2);
+  --color-ring: var(--ring);
+  --color-ring-soft: var(--ring-soft);
   --color-brand: var(--brand);
   --color-brand-700: var(--brand-700);
   --color-brand-300: var(--brand-300);
@@ -33,9 +35,11 @@
   --text-table: var(--type-table);
   --text-title: var(--type-title);
 
+  --radius-xs: var(--r-xs);
   --radius-sm: var(--r-sm);
   --radius-md: var(--r);
   --radius-lg: var(--r-lg);
+  --radius-pill: var(--r-pill);
 }
 
 html {
@@ -83,11 +87,40 @@ dialog::backdrop {
   background: rgb(16 14 12 / 0.4);
 }
 
+/*
+ * The one piece of motion on the menu: a category's rows rise and settle, once,
+ * when the category changes. It exists only on the phone, where the category
+ * swap replaces the whole list; on a wide screen all categories are already on
+ * the page and nothing moves. `--i` on each row is its position in the list.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .rise {
+    animation: rise var(--dur-rise) var(--ease-rise) both;
+    animation-delay: calc(var(--i, 0) * var(--stagger));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 1ms !important;
+  }
+
+  .rise {
+    animation: none !important;
   }
 }

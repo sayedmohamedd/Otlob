@@ -1,11 +1,4 @@
-export {
-  addMoney,
-  formatAmount,
-  formatMoney,
-  money,
-  multiplyMoney,
-  sumMoney,
-} from './money';
+export { addMoney, formatAmount, formatMoney, money, multiplyMoney, sumMoney } from './money';
 export type { CurrencyCode, Money } from './money';
 export {
   MENU_LOCALES,
@@ -18,6 +11,7 @@ export {
   moneySchema,
 } from './menu';
 export type {
+  ItemFacts,
   MenuCategory,
   MenuItem,
   MenuLocale,

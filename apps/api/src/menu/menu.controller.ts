@@ -3,7 +3,8 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { MENU_LOCALES, type MenuLocale } from '@dar/contracts';
 import { z } from 'zod';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
-import type { MenuService } from './menu.service';
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports -- injected at runtime
+import { MenuService } from './menu.service';
 
 const menuQuerySchema = z.object({
   lang: z.enum(MENU_LOCALES).default('ar'),

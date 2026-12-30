@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
-import type { PrismaService } from '../prisma/prisma.service';
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports -- injected at runtime
+import { PrismaService } from '../prisma/prisma.service';
 
 @Controller('v1/health')
 export class HealthController {

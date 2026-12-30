@@ -22,13 +22,13 @@ carry the typography this screen borrows.
 Six values, all from the approved Crimson tokens. Nothing else is allowed on
 this screen, and the CSS never writes a raw hex: it reads the token variables.
 
-| Token | Hex | Where it appears on this screen |
-|---|---|---|
+| Token     | Hex       | Where it appears on this screen                                                        |
+| --------- | --------- | -------------------------------------------------------------------------------------- |
 | `--paper` | `#f5f4f3` | The page. Warm, not white, so a phone at full brightness in a lit room does not glare. |
-| `--card` | `#fefdfd` | The dish sheet and the cart bar, the only two raised surfaces. |
-| `--ink` | `#23211f` | Dish names, section titles, body. 14.6:1 on paper. |
-| `--ink-2` | `#5f5a56` | Descriptions, Latin names, secondary labels. 6.2:1 on paper. |
-| `--brand` | `#b54c5e` | Prices and the primary action. Nothing else. 4.60:1 with paper type on it. |
+| `--card`  | `#fefdfd` | The dish sheet and the cart bar, the only two raised surfaces.                         |
+| `--ink`   | `#23211f` | Dish names, section titles, body. 14.6:1 on paper.                                     |
+| `--ink-2` | `#5f5a56` | Descriptions, Latin names, secondary labels. 6.2:1 on paper.                           |
+| `--brand` | `#b54c5e` | Prices and the primary action. Nothing else. 4.60:1 with paper type on it.             |
 | `--black` | `#100e0c` | The table chip. One small block, the same material the kitchen uses for a late ticket. |
 
 The accent budget is the point: crimson appears in exactly two roles. If a third
@@ -117,7 +117,8 @@ glance. Nothing is centred.
 ## Principles
 
 1. A dish row is a line in a printed menu, not a card. No cards, no shadows, no
-   rounded containers around rows. Hairlines only.
+   rounded container around a row. Hairlines between rows, and a 1px ring at
+   partial alpha around anything that needs an edge.
 2. One accent, two roles: price and primary action.
 3. The table number is the loudest thing above the fold, because it is the one
    fact on this screen that can be wrong, and food goes to the wrong table when
@@ -148,9 +149,10 @@ three things:
    shadow.** Replaced with text rows and leader dots. On a phone the grid shows
    four dishes per screen; the ledger shows eight, and it is the printed-carte
    device this subject actually uses.
-2. **The default is filled pill chips for categories.** Replaced with text tabs
-   and a crimson underline: less ink, and Arabic category names stay readable at
-   15px without a pill squeezing them.
+2. **The default is filled pill chips for categories.** Kept, deliberately, as a
+   swipeable band of outlined pills with the active one filled black: the band is
+   the only way to change category on a phone, so it has to be a thumb target,
+   and black keeps crimson for the price and the primary action.
 3. **The default puts the accent on five elements.** Here crimson is on prices
    and the primary action only. The table chip is black, which is the system's
    heavy material, so the accent stays scarce.
@@ -166,6 +168,44 @@ sections, "WORD — fragment" labels, and arrows appended to button text.
 - A long Arabic dish name must not push the price off the row.
 - The sheet footer must not cover the last modifier group on a short screen.
 - Every target is at least 44 by 44. Focus rings are visible. `prefers-reduced-
-  motion` turns the sheet into an instant appearance.
+motion` turns the sheet into an instant appearance.
 - Contrast is measured, not assumed: ink 14.6, ink-2 6.2, paper on crimson 4.60,
   paper on black 17.5.
+
+## Round two: the section band, the facts row, and round corners
+
+The screen was rebuilt once against a reference site (paranova-beta.vercel.app).
+What changed, and why it is not a new palette:
+
+**The section header is an object, not a tab.** Each category opens with its
+name, an outlined pill carrying how many dishes are in it (`24 صنف`), and a
+hairline that runs to the end of the row. It replaced the tab strip as the thing
+that says where you are, and it is repeated on the wide screen where every
+category is on one page.
+
+**A facts row per dish, and only real facts.** Under the description sits one
+line of small muted text: weight, calories, heat, prep time, separated by 1px
+dots. Every value comes from the API. `weight_grams`, `calories` and
+`heat_level` are nullable columns, and null means the kitchen has not stated it,
+so the row shows nothing rather than a plausible number nobody checked. In the
+seed exactly one dish carries a weight, because the bottle is the one portion the
+menu itself states.
+
+**Radius, one scale.** `--r-xs` 6 (checkbox), `--r-sm` 10 (inputs, table chip),
+`--r` 14 (every button, the stepper, the note field), `--r-lg` 20 (sheets, the
+cart bar), `--r-pill` for chips and badges. A 44px button at radius 14 is
+rounded on purpose and is not a capsule.
+
+**Rings, not shadows.** `--ring` and `--ring-soft` are 1px lines of ink at 16%
+and 9% alpha. A soft shadow turns to mud on a phone in restaurant light; a
+hairline still reads.
+
+**One motion.** When the category changes on a phone, its rows rise 10px and
+settle, staggered 26ms, once, on a 340ms `cubic-bezier(0.16, 1, 0.3, 1)`. Nothing
+else on the screen moves, nothing is triggered by scrolling, and
+`prefers-reduced-motion` removes it entirely.
+
+**The breakpoint changes the interaction, not the width.** At 768 and up the
+categories share one page in two printed columns and the pills jump to a section.
+Below it, one category is on screen at a time and a sideways thumb moves to the
+next one; the page is never a squeezed strip of both.

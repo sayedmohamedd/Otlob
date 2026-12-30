@@ -20,6 +20,9 @@ const validPayload = {
           isAvailable: true,
           soldOut: false,
           prepSeconds: 150,
+          weightGrams: null,
+          calories: null,
+          heatLevel: null,
           modifierGroups: [
             {
               id: 'g1',

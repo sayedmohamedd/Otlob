@@ -5,7 +5,9 @@
 import { spawn } from 'node:child_process';
 import { connect } from 'node:net';
 
-const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:55432/postgres?connection_limit=1';
+const DATABASE_URL =
+  process.env.DATABASE_URL ??
+  'postgresql://postgres:postgres@127.0.0.1:55432/postgres?connection_limit=1';
 const API_PORT = process.env.API_PORT ?? '3001';
 const children = [];
 

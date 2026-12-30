@@ -91,15 +91,35 @@
   --space-8: 2rem;
   --space-12: 3rem;
 
-  /* Radius. Small and honest: nothing on this system is a pill. */
-  --r-sm: 4px;
-  --r: 6px;
-  --r-lg: 14px;
+  /*
+   * Radius. One scale, four steps and one pill, and every control picks from it:
+   *   xs   the small square things (checkbox, swatch)
+   *   sm   inputs and the table chip
+   *   md   every button, the stepper, the note field
+   *   lg   sheets and the cart bar
+   *   pill chips, badges, category pills, and nothing else
+   * A button is 44 tall with a 14 radius: rounded on purpose, not a capsule.
+   */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r: 14px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+
+  /*
+   * Rules. A 1px line at partial alpha instead of a shadow: on a phone held in
+   * restaurant light a hairline reads, and a soft shadow turns into mud.
+   */
+  --ring-soft: color-mix(in oklab, var(--ink) 9%, transparent);
+  --ring: color-mix(in oklab, var(--ink) 16%, transparent);
 
   /* Motion. One orchestrated moment per screen, everything else instant. */
   --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --ease-rise: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-fast: 120ms;
   --dur-sheet: 200ms;
+  --dur-rise: 340ms;
+  --stagger: 26ms;
 
   /* Layout */
   --phone-max: 430px;
@@ -110,5 +130,7 @@
   :root {
     --dur-fast: 1ms;
     --dur-sheet: 1ms;
+    --dur-rise: 1ms;
+    --stagger: 0ms;
   }
 }

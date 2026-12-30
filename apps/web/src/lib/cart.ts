@@ -52,7 +52,11 @@ export function addLine(lines: readonly CartLine[], line: CartLine): CartLine[] 
   );
 }
 
-export function setQuantity(lines: readonly CartLine[], lineId: string, quantity: number): CartLine[] {
+export function setQuantity(
+  lines: readonly CartLine[],
+  lineId: string,
+  quantity: number,
+): CartLine[] {
   if (quantity <= 0) return removeLine(lines, lineId);
   return lines.map((line) => (line.id === lineId ? { ...line, quantity } : line));
 }

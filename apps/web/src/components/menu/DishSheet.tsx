@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatAmount, type MenuItem, type ModifierGroup } from '@dar/contracts';
 import { buildLine, type CartLine, type CartOption } from '@/lib/cart';
+import { DishMeta } from './DishMeta';
 
 interface DishSheetProps {
   readonly item: MenuItem | null;
@@ -21,10 +22,7 @@ function defaultSelections(item: MenuItem): Record<string, string[]> {
   return selections;
 }
 
-function collectOptions(
-  item: MenuItem,
-  selections: Record<string, string[]>,
-): CartOption[] {
+function collectOptions(item: MenuItem, selections: Record<string, string[]>): CartOption[] {
   return item.modifierGroups.flatMap((group) =>
     (selections[group.id] ?? []).flatMap((optionId) => {
       const option = group.options.find((candidate) => candidate.id === optionId);
@@ -72,7 +70,8 @@ export function DishSheet({ item, onClose, onAdd }: DishSheetProps) {
   }, [item]);
 
   const options = useMemo(() => (item ? collectOptions(item, selections) : []), [item, selections]);
-  const unitMinor = (item?.price.amount ?? 0) + options.reduce((total, o) => total + o.priceDeltaMinor, 0);
+  const unitMinor =
+    (item?.price.amount ?? 0) + options.reduce((total, o) => total + o.priceDeltaMinor, 0);
   const blocked = item ? firstUnmetRule(item.modifierGroups, selections) : null;
 
   const toggle = (group: ModifierGroup, optionId: string): void => {
@@ -95,11 +94,11 @@ export function DishSheet({ item, onClose, onAdd }: DishSheetProps) {
       onClick={(event) => {
         if (event.target === dialogRef.current) onClose();
       }}
-      className="mx-auto mb-0 mt-auto max-h-[88dvh] w-full max-w-[430px] rounded-t-lg bg-card p-0 text-ink backdrop:bg-black/40"
+      className="mx-auto mb-0 mt-auto max-h-[88dvh] w-full max-w-[430px] rounded-t-lg bg-card p-0 text-ink backdrop:bg-black/40 md:my-auto md:max-w-[560px] md:rounded-lg md:border md:border-ring"
     >
       {item ? (
         <div className="flex max-h-[88dvh] flex-col">
-          <div className="flex-1 overflow-y-auto px-4 pb-4 pt-4">
+          <div className="flex-1 overflow-y-auto px-5 pb-5 pt-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 id="dish-title" className="text-title font-bold leading-tight">
@@ -113,7 +112,7 @@ export function DishSheet({ item, onClose, onAdd }: DishSheetProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="اقفل"
-                className="-me-1 flex h-11 w-11 flex-none items-center justify-center text-[1.25rem] text-ink-2"
+                className="-me-1 flex h-11 w-11 flex-none items-center justify-center rounded-md text-[1.25rem] text-ink-2"
               >
                 ✕
               </button>
@@ -122,6 +121,8 @@ export function DishSheet({ item, onClose, onAdd }: DishSheetProps) {
             {item.description ? (
               <p className="mt-2 text-desc leading-[1.6] text-ink-2">{item.description}</p>
             ) : null}
+
+            <DishMeta item={item} className="mt-3" />
 
             {item.modifierGroups.map((group) => (
               <fieldset key={group.id} className="mt-5 border-t border-rule pt-3">
@@ -143,10 +144,10 @@ export function DishSheet({ item, onClose, onAdd }: DishSheetProps) {
                           aria-pressed={selected}
                           disabled={!option.isAvailable}
                           onClick={() => toggle(group, option.id)}
-                          className={`min-h-11 flex-1 basis-28 rounded-sm border px-3 py-2 text-body disabled:opacity-40 ${
+                          className={`min-h-11 flex-1 basis-28 rounded-md border px-3 py-2 text-body disabled:opacity-40 ${
                             selected
                               ? 'border-brand bg-brand text-paper'
-                              : 'border-rule-2 bg-card text-ink'
+                              : 'border-ring bg-card text-ink'
                           }`}
                         >
                           <span className="block">{option.name}</span>
@@ -175,10 +176,10 @@ export function DishSheet({ item, onClose, onAdd }: DishSheetProps) {
                           >
                             <span
                               aria-hidden
-                              className={`flex h-6 w-6 flex-none items-center justify-center rounded-sm border text-meta ${
+                              className={`flex h-6 w-6 flex-none items-center justify-center rounded-xs border text-meta ${
                                 selected
                                   ? 'border-brand bg-brand text-paper'
-                                  : 'border-rule-2 bg-card text-transparent'
+                                  : 'border-ring bg-card text-transparent'
                               }`}
                             >
                               ✓
@@ -206,14 +207,14 @@ export function DishSheet({ item, onClose, onAdd }: DishSheetProps) {
                 rows={2}
                 maxLength={200}
                 placeholder="حساسية من السمسم، سكر زيادة، أي حاجة"
-                className="w-full resize-none rounded-sm border border-rule-2 bg-card px-3 py-2 text-body placeholder:text-ink-3"
+                className="w-full resize-none rounded-md border border-ring bg-card px-3 py-2 text-body placeholder:text-ink-3"
               />
             </label>
           </div>
 
-          <div className="border-t border-rule bg-card px-4 py-3">
+          <div className="border-t border-rule bg-card px-5 py-3">
             <div className="flex items-center gap-3">
-              <div className="flex items-center rounded-sm border border-rule-2">
+              <div className="flex items-center rounded-md border border-ring">
                 <button
                   type="button"
                   aria-label="قلل الكمية"
@@ -237,7 +238,7 @@ export function DishSheet({ item, onClose, onAdd }: DishSheetProps) {
                 type="button"
                 disabled={blocked !== null}
                 onClick={() => onAdd(buildLine(item, options, quantity, note.trim()))}
-                className="h-11 flex-1 rounded-sm bg-brand text-body font-semibold text-paper disabled:opacity-40"
+                className="h-11 flex-1 rounded-md bg-brand text-body font-semibold text-paper disabled:opacity-40"
               >
                 أضف للسلة · <span className="nums">{formatAmount(unitMinor * quantity)}</span>
               </button>

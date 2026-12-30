@@ -1,13 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import {
-  addLine,
-  cartTotals,
-  removeLine,
-  setQuantity,
-  type CartLine,
-} from '@/lib/cart';
+import { addLine, cartTotals, removeLine, setQuantity, type CartLine } from '@/lib/cart';
 
 const STORAGE_PREFIX = 'dar.cart.';
 
@@ -47,10 +41,14 @@ export function useCart(qr: string): {
 
   const add = useCallback((line: CartLine) => setLines((current) => addLine(current, line)), []);
   const changeQuantity = useCallback(
-    (lineId: string, quantity: number) => setLines((current) => setQuantity(current, lineId, quantity)),
+    (lineId: string, quantity: number) =>
+      setLines((current) => setQuantity(current, lineId, quantity)),
     [],
   );
-  const remove = useCallback((lineId: string) => setLines((current) => removeLine(current, lineId)), []);
+  const remove = useCallback(
+    (lineId: string) => setLines((current) => removeLine(current, lineId)),
+    [],
+  );
 
   return { lines, totals: cartTotals(lines), add, changeQuantity, remove };
 }

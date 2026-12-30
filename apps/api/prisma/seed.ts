@@ -138,6 +138,15 @@ interface ItemSeed {
   prep: number;
   station: string;
   groups: string[];
+  /*
+   * Facts the guest reads on the row. Only what the kitchen has actually stated:
+   * the seed leaves weight, calories and heat empty for a dish whose spec nobody
+   * wrote down, and the row then says nothing. Filling these in is the back
+   * office's job, not the seed's.
+   */
+  weightGrams?: number;
+  calories?: number;
+  heatLevel?: number;
 }
 
 const MENU: { nameAr: string; nameEn: string; items: ItemSeed[] }[] = [
@@ -388,6 +397,8 @@ const MENU: { nameAr: string; nameEn: string; items: ItemSeed[] }[] = [
         prep: 10,
         station: 'drinks',
         groups: [],
+        // The bottle is the one portion the menu itself states in grams.
+        weightGrams: 600,
       },
     ],
   },
@@ -537,6 +548,9 @@ async function main(): Promise<void> {
           taxRateId: taxRate.id,
           stationId,
           prepSeconds: item.prep,
+          weightGrams: item.weightGrams ?? null,
+          calories: item.calories ?? null,
+          heatLevel: item.heatLevel ?? null,
           sortOrder: itemIndex,
         },
       });

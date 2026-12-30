@@ -33,7 +33,12 @@ export default tseslint.config(
   {
     files: ['scripts/**/*.mjs', '**/*.mjs'],
     languageOptions: {
-      globals: { process: 'readonly', console: 'readonly', setTimeout: 'readonly', URL: 'readonly' },
+      globals: {
+        process: 'readonly',
+        console: 'readonly',
+        setTimeout: 'readonly',
+        URL: 'readonly',
+      },
     },
     rules: { 'no-console': 'off', 'max-lines': 'off' },
   },

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { PrismaService } from '../prisma/prisma.service';
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports -- injected at runtime
+import { PrismaService } from '../prisma/prisma.service';
 import type { CategoryRow, MenuSnapshot, ModifierGroupRow } from './menu.types';
 
 export interface MenuScope {
@@ -133,6 +134,9 @@ export class MenuRepository {
           basePriceMinor: item.basePriceMinor,
           priceOverrideMinor: override?.priceMinor ?? null,
           prepSeconds: item.prepSeconds,
+          weightGrams: item.weightGrams,
+          calories: item.calories,
+          heatLevel: item.heatLevel,
           isAvailable: override?.isAvailable ?? true,
           soldOutAt: override?.soldOutAt ?? null,
           modifierGroups,

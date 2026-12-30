@@ -40,6 +40,9 @@ function toMenuItem(item: MenuItemRow, locale: 'ar' | 'en'): MenuItem {
     isAvailable: item.isAvailable,
     soldOut: isSoldOut(item),
     prepSeconds: item.prepSeconds,
+    weightGrams: item.weightGrams,
+    calories: item.calories,
+    heatLevel: item.heatLevel,
     modifierGroups: item.modifierGroups.map((group) => toModifierGroup(group, locale)),
   };
 }

@@ -50,6 +50,15 @@ export const menuItemSchema = z.object({
   isAvailable: z.boolean(),
   soldOut: z.boolean(),
   prepSeconds: z.number().int().min(0),
+  /*
+   * The facts a guest weighs before ordering. Each is nullable, and null means
+   * "the kitchen has not told us": the row then says nothing rather than showing
+   * a plausible number nobody checked. `heatLevel`: 0 not hot, 1 mild, 2 hot,
+   * 3 very hot; null when it has not been set.
+   */
+  weightGrams: z.number().int().min(0).nullable(),
+  calories: z.number().int().min(0).nullable(),
+  heatLevel: z.number().int().min(0).max(3).nullable(),
   modifierGroups: z.array(modifierGroupSchema),
 });
 
@@ -88,6 +97,7 @@ export type MoneyPayload = z.infer<typeof moneySchema>;
 export type ModifierOption = z.infer<typeof modifierOptionSchema>;
 export type ModifierGroup = z.infer<typeof modifierGroupSchema>;
 export type MenuItem = z.infer<typeof menuItemSchema>;
+export type ItemFacts = Pick<MenuItem, 'prepSeconds' | 'weightGrams' | 'calories' | 'heatLevel'>;
 export type MenuCategory = z.infer<typeof menuCategorySchema>;
 export type MenuTable = z.infer<typeof menuTableSchema>;
 export type MenuResponse = z.infer<typeof menuResponseSchema>;

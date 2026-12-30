@@ -11,12 +11,20 @@ const koshari: MenuItem = {
   isAvailable: true,
   soldOut: false,
   prepSeconds: 150,
+  weightGrams: null,
+  calories: null,
+  heatLevel: null,
   modifierGroups: [],
 };
 
 describe('cart', () => {
   it('prices a line as base price plus modifier deltas, times quantity', () => {
-    const line = buildLine(koshari, [{ optionId: 'o1', name: 'كبير', priceDeltaMinor: 2500 }], 2, '');
+    const line = buildLine(
+      koshari,
+      [{ optionId: 'o1', name: 'كبير', priceDeltaMinor: 2500 }],
+      2,
+      '',
+    );
     expect(cartTotals([line])).toEqual({ count: 2, totalMinor: 24000 });
   });
 
@@ -36,7 +44,12 @@ describe('cart', () => {
 
   it('keeps different options as their own lines', () => {
     const plain = buildLine(koshari, [], 1, '');
-    const large = buildLine(koshari, [{ optionId: 'o1', name: 'كبير', priceDeltaMinor: 2500 }], 1, '');
+    const large = buildLine(
+      koshari,
+      [{ optionId: 'o1', name: 'كبير', priceDeltaMinor: 2500 }],
+      1,
+      '',
+    );
     expect(addLine([plain], large)).toHaveLength(2);
   });
 
@@ -48,7 +61,12 @@ describe('cart', () => {
 
   it('sums a mixed cart', () => {
     const a = buildLine(koshari, [], 2, '');
-    const b = buildLine({ ...koshari, id: 'item-2', price: { amount: 1500, currency: 'EGP' } }, [], 3, '');
+    const b = buildLine(
+      { ...koshari, id: 'item-2', price: { amount: 1500, currency: 'EGP' } },
+      [],
+      3,
+      '',
+    );
     expect(cartTotals([a, b])).toEqual({ count: 5, totalMinor: 23500 });
   });
 });

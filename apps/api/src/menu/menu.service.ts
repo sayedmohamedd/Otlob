@@ -2,7 +2,10 @@ import { createHash } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { MenuLocale, MenuResponse } from '@dar/contracts';
 import { toMenuResponse } from './menu.mapper';
-import type { MenuRepository } from './menu.repository';
+// Nest resolves constructor parameters at runtime, so an injected class has to be
+// a value import even though only its type appears in this file.
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
+import { MenuRepository } from './menu.repository';
 
 export interface MenuQuery {
   readonly lang: MenuLocale;

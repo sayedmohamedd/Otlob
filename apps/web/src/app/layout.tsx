@@ -48,11 +48,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="ar"
-      dir="rtl"
-      className={`${arabic.variable} ${latin.variable} ${mono.variable}`}
-    >
+    <html lang="ar" dir="rtl" className={`${arabic.variable} ${latin.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

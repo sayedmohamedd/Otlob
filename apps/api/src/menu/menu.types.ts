@@ -32,6 +32,9 @@ export interface MenuItemRow {
   readonly basePriceMinor: number;
   readonly priceOverrideMinor: number | null;
   readonly prepSeconds: number;
+  readonly weightGrams: number | null;
+  readonly calories: number | null;
+  readonly heatLevel: number | null;
   readonly isAvailable: boolean;
   readonly soldOutAt: Date | null;
   readonly modifierGroups: readonly ModifierGroupRow[];

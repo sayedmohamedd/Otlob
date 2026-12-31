@@ -62,11 +62,22 @@ PRINTER_HOST=192.168.1.50 pnpm --filter @dar/print-agent start
 DRY_RUN_DIR=/tmp/paper pnpm --filter @dar/print-agent start -- --once
 ```
 
-`PRINT_SCRIPT=latin` (the default) prints the Latin name of each dish, which
-every ESC/POS printer renders. Arabic item names are refused rather than printed
-as separated letters, and an Arabic note prints as `NOTE IN ARABIC - SEE THE
-SCREEN` so the ticket stays honest about what it cannot say. The bitmap path
-(`GS v 0`) that would print Arabic properly is not built yet.
+Two scripts, because ESC/POS cannot shape Arabic:
+
+- `PRINT_SCRIPT=arabic` renders the ticket to a 1-bit bitmap and sends it as an
+  ESC/POS raster (`GS v 0`): the table number big, the round, each dish with its
+  quantity, the note in bold, in Arabic, shaped properly. This is the one to use
+  in an Egyptian kitchen. It needs `@napi-rs/canvas` and an Arabic font on the
+  machine (`PRINT_FONT`, defaulting to Noto Sans Arabic).
+- `PRINT_SCRIPT=latin` prints the Latin dish name in plain text, which any
+  ESC/POS printer renders. An Arabic note prints as `NOTE IN ARABIC - SEE THE
+  SCREEN`, so the ticket stays honest about what it cannot say.
+
+Neither path degrades silently. If the font will not load, or the render comes
+out blank, the job fails with the reason on it and stays visible in the queue,
+rather than sending a ticket the kitchen would misread. A dry run writes the
+bytes as `.bin` and the same image as `.png`, which is how the raster is checked
+by eye.
 
 ## The core loop
 
@@ -156,10 +167,11 @@ closed bill, and a round waiting for confirmation.
 - **Staff auth.** Staff routes use one device token, not per-device registration
   with a manager issuing tokens (design 4.3). There is no waiter app, so the
   confirmation step exists in the API but has no screen.
-- **Arabic on paper.** The agent's ESC/POS renderer refuses Arabic text instead
-  of printing separated letters, and the bitmap path (`GS v 0`) is not built. A
-  ticket prints with Latin dish names and a pointer to the screen for an Arabic
-  note. Nothing has been tested against a physical printer.
+- **A physical printer.** The Arabic ticket is rendered and rasterised for real,
+  and the byte stream is asserted by tests and inspected as an image. What has
+  never happened is paper coming out of a machine, because there is no printer
+  here. Line width is fixed at 576 dots (80mm at 203dpi); 58mm paper would need
+  the width passed in.
 - **Payments, bills, splits, shifts.** Phase 4.
 - **Void with reason and serve.** Phase 3. Sold out is built: the kitchen screen
   toggles it at `/kds/[station]/items`, with ten seconds to undo, and the order

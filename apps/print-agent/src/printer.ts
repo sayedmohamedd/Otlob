@@ -1,10 +1,11 @@
-import { createWriteStream, mkdirSync } from 'node:fs';
+import { createWriteStream, mkdirSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { join } from 'node:path';
 
 export interface Printer {
   readonly describe: string;
-  send(bytes: Buffer, name: string): Promise<void>;
+  /** `preview` is a PNG of the same ticket, written by a dry run and ignored by a printer. */
+  send(bytes: Buffer, name: string, preview?: Buffer): Promise<void>;
 }
 
 /**
@@ -46,8 +47,9 @@ export function filePrinter(directory: string): Printer {
   mkdirSync(directory, { recursive: true });
   return {
     describe: `dry run into ${directory}`,
-    send: (bytes, name) =>
+    send: (bytes, name, preview) =>
       new Promise((resolve, reject) => {
+        if (preview) writeFileSync(join(directory, `${name}.png`), preview);
         const path = join(directory, `${name}.bin`);
         const stream = createWriteStream(path);
         stream.once('error', reject);

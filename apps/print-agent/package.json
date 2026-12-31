@@ -10,7 +10,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@dar/contracts": "workspace:*"
+    "@dar/contracts": "workspace:*",
+    "@napi-rs/canvas": "^0.1.94"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

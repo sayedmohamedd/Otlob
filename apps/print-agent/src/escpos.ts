@@ -106,6 +106,30 @@ function timeOf(placedAt: string, now: Date | undefined): string {
   return date.toISOString().slice(11, 16);
 }
 
+/**
+ * `GS v 0`, the raster command every modern thermal printer understands: a mode
+ * byte, the width and height in dots, then one bit per dot, 1 = black.
+ */
+export function rasterCommand(bitmap: {
+  readonly widthDots: number;
+  readonly heightDots: number;
+  readonly raster: Buffer;
+}): Buffer {
+  const bytesPerRow = Math.ceil(bitmap.widthDots / 8);
+  const header = Buffer.from([
+    GS,
+    0x76,
+    0x30,
+    0x00,
+    bytesPerRow & 0xff,
+    (bytesPerRow >> 8) & 0xff,
+    bitmap.heightDots & 0xff,
+    (bitmap.heightDots >> 8) & 0xff,
+  ]);
+  const trailer = Buffer.from([ESC, 0x64, 0x03, GS, 0x56, 0x00]);
+  return Buffer.concat([Buffer.from(COMMAND.init), header, bitmap.raster, trailer]);
+}
+
 /** A human-readable preview of the same ticket, for the dry-run log. */
 export function previewTicket(payload: KitchenTicketPrintPayload, options: RenderOptions = {}): string {
   const script = options.script ?? 'latin';

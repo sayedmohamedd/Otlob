@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import type { KitchenTicketPrintPayload } from '@dar/contracts';
+import { modifierLabel, type KitchenTicketPrintPayload } from '@dar/contracts';
 import { formatPlacedTime } from './escpos';
 
 /**
@@ -121,6 +121,8 @@ interface Line {
   readonly size: number;
   readonly bold: boolean;
   readonly gap: number;
+  /** Dots to pull the line back from the right edge, for a modifier under its dish. */
+  readonly indent?: number;
 }
 
 /**
@@ -163,8 +165,21 @@ function layout(
       ],
       size: px(36),
       bold: false,
-      gap: item.note ? px(8) : px(12),
+      gap: item.note || item.modifiers?.length ? px(8) : px(12),
     });
+    for (const modifier of item.modifiers ?? []) {
+      lines.push({
+        segments: [
+          { text: '+', latin: true },
+          // Group and option together: "بصل" alone would read as extra onion.
+          { text: modifierLabel(modifier.group, modifier.name), latin: false },
+        ],
+        size: px(28),
+        bold: false,
+        gap: px(4),
+        indent: px(26),
+      });
+    }
     if (item.note) {
       lines.push({ segments: [{ text: item.note, latin: false }], size: px(30), bold: true, gap: px(14) });
     }
@@ -228,7 +243,7 @@ export async function renderTicketBitmap(
   context.textBaseline = 'top';
 
   const drawLine = (target: Context2D, line: Line, top: number): void => {
-    let right = widthDots - margin;
+    let right = widthDots - margin - (line.indent ?? 0);
     for (const segment of line.segments) {
       const family = segment.latin ? 'TicketLatin' : line.bold ? 'TicketBold' : 'Ticket';
       target.font = `${line.size}px ${family}`;

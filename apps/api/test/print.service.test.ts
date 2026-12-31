@@ -3,6 +3,8 @@ import { PrintService, buildPayload } from '../src/printing/print.service';
 import type { PrismaService } from '../src/prisma/prisma.service';
 
 const scope = { tenantId: 'tenant-1', branchId: 'branch-1' };
+/** The printer the agent claims to be. The queue routes on it. */
+const printer = 'printer-grill';
 
 function job(overrides: Record<string, unknown> = {}) {
   return {
@@ -10,7 +12,7 @@ function job(overrides: Record<string, unknown> = {}) {
     kind: 'KITCHEN_TICKET',
     status: 'QUEUED',
     attempts: 0,
-    printerId: null,
+    printerId: printer,
     createdAt: new Date('2026-12-31T10:00:00.000Z'),
     claimedAt: null,
     printedAt: null,
@@ -30,7 +32,11 @@ function job(overrides: Record<string, unknown> = {}) {
 function harness(jobs: ReturnType<typeof job>[]) {
   const prisma = {
     printJob: {
-      findMany: vi.fn(async () => jobs),
+      // The service filters by printer in the query; the fake honours it so a
+      // test can prove one agent never sees another printer's work.
+      findMany: vi.fn(async ({ where }: { where: { printerId?: string } } = { where: {} }) =>
+        jobs.filter((candidate) => where.printerId === undefined || candidate.printerId === where.printerId),
+      ),
       findUnique: vi.fn(
         async ({ where }: { where: { id: string } }) =>
           jobs.find((candidate) => candidate.id === where.id) ?? null,
@@ -54,14 +60,24 @@ function harness(jobs: ReturnType<typeof job>[]) {
         tableLabel: '12',
         round: 2,
         createdAt: new Date('2026-12-31T10:05:00.000Z'),
-        station: { name: 'مشويات', printerId: null },
+        station: { name: 'مشويات', printerId: printer },
         branch: { timezone: 'Africa/Cairo' },
         items: [
           {
             quantity: 2,
             nameSnapshot: 'كفتة',
             note: 'بدون سمسم',
-            orderItem: { nameSnapshotEn: 'Grilled kofta' },
+            orderItem: {
+              nameSnapshotEn: 'Grilled kofta',
+              modifiers: [
+                {
+                  groupNameSnapshot: 'بدون',
+                  optionNameSnapshotAr: 'سمسم',
+                  optionNameSnapshotEn: 'Sesame',
+                  modifierOption: { group: { nameEn: 'Without' } },
+                },
+              ],
+            },
           },
         ],
       })),
@@ -73,7 +89,7 @@ function harness(jobs: ReturnType<typeof job>[]) {
 describe('PrintService', () => {
   it('serves the oldest job whose backoff has passed', async () => {
     const { service } = harness([job()]);
-    const next = await service.claimable(scope, new Date('2026-12-31T10:00:30.000Z'));
+    const next = await service.claimable(scope, printer, new Date('2026-12-31T10:00:30.000Z'));
     expect(next?.id).toBe('job-1');
   });
 
@@ -81,16 +97,16 @@ describe('PrintService', () => {
     const { service } = harness([
       job({ attempts: 1, claimedAt: new Date('2026-12-31T10:00:00.000Z') }),
     ]);
-    const tooSoon = await service.claimable(scope, new Date('2026-12-31T10:00:02.000Z'));
+    const tooSoon = await service.claimable(scope, printer, new Date('2026-12-31T10:00:02.000Z'));
     expect(tooSoon).toBeNull();
 
-    const due = await service.claimable(scope, new Date('2026-12-31T10:00:06.000Z'));
+    const due = await service.claimable(scope, printer, new Date('2026-12-31T10:00:06.000Z'));
     expect(due?.id).toBe('job-1');
   });
 
   it('counts the attempt when a job is claimed', async () => {
     const { service } = harness([job()]);
-    const claimed = await service.claim('job-1', new Date('2026-12-31T10:00:00.000Z'));
+    const claimed = await service.claim('job-1', printer, new Date('2026-12-31T10:00:00.000Z'));
     expect(claimed.status).toBe('CLAIMED');
     expect(claimed.attempts).toBe(1);
   });
@@ -117,13 +133,29 @@ describe('PrintService', () => {
       name: 'كفتة',
       nameAlt: 'Grilled kofta',
       note: 'بدون سمسم',
+      modifiers: [
+        { group: 'بدون', groupAlt: 'Without', name: 'سمسم', nameAlt: 'Sesame' },
+      ],
     });
     expect(JSON.stringify(reprint.payload)).not.toContain('price');
   });
 
+  it('never offers one printer the work queued for another', async () => {
+    const { service } = harness([job({ printerId: 'printer-fryer' })]);
+    const next = await service.claimable(scope, printer, new Date('2026-12-31T10:00:30.000Z'));
+    expect(next).toBeNull();
+  });
+
+  it('refuses to let a printer claim another printer\'s job', async () => {
+    const { service } = harness([job({ printerId: 'printer-fryer' })]);
+    await expect(service.claim('job-1', printer)).rejects.toMatchObject({
+      response: { code: 'PRINTER_MISMATCH' },
+    });
+  });
+
   it('refuses to claim a job that is not waiting', async () => {
     const { service } = harness([job({ status: 'PRINTED' })]);
-    await expect(service.claim('job-1')).rejects.toMatchObject({
+    await expect(service.claim('job-1', printer)).rejects.toMatchObject({
       response: { code: 'TICKET_STATE_INVALID' },
     });
   });
@@ -138,7 +170,12 @@ describe('buildPayload', () => {
         round: 3,
         createdAt: new Date('2026-12-31T10:00:00.000Z'),
         items: [
-          { quantity: 1, nameSnapshot: 'شاي', note: null, orderItem: { nameSnapshotEn: 'Tea' } },
+          {
+            quantity: 1,
+            nameSnapshot: 'شاي',
+            note: null,
+            orderItem: { nameSnapshotEn: 'Tea', modifiers: [] },
+          },
         ],
       },
       'مشروبات',
@@ -151,7 +188,7 @@ describe('buildPayload', () => {
       timezone: 'Africa/Cairo',
       round: 3,
       placedAt: '2026-12-31T10:00:00.000Z',
-      items: [{ quantity: 1, name: 'شاي', nameAlt: 'Tea', note: null }],
+      items: [{ quantity: 1, name: 'شاي', nameAlt: 'Tea', note: null, modifiers: [] }],
     });
   });
 });

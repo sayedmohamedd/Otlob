@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, Post, Query, UseGuards } from '@nestjs/common';
 import type { PrintJob, PrintJobs } from '@dar/contracts';
 import { printFailureSchema } from '@dar/contracts';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { DeviceGuard } from '../auth/device.guard';
+import { invalid } from '../common/domain-error';
 import { activeBranchScope } from '../common/scope';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- injected at runtime
 import { PrismaService } from '../prisma/prisma.service';
@@ -41,15 +42,24 @@ export class PrintController {
     };
   }
 
-  /** The next job that is due, honouring the retry backoff. */
+  /**
+   * The next job that is due, for this printer only, honouring the retry
+   * backoff. An agent that will not say which printer it is gets no job at all:
+   * draining another station's queue is how the wrong food gets cooked.
+   */
   @Get('next')
-  async next(): Promise<{ job: PrintJob | null }> {
-    return { job: await this.printing.claimable(await activeBranchScope(this.prisma)) };
+  async next(@Headers('x-printer-id') printerId?: string): Promise<{ job: PrintJob | null }> {
+    return {
+      job: await this.printing.claimable(await activeBranchScope(this.prisma), requirePrinter(printerId)),
+    };
   }
 
   @Post(':id/claim')
-  async claim(@Param('id') id: string): Promise<PrintJob> {
-    return this.printing.claim(id);
+  async claim(
+    @Param('id') id: string,
+    @Headers('x-printer-id') printerId?: string,
+  ): Promise<PrintJob> {
+    return this.printing.claim(id, requirePrinter(printerId));
   }
 
   @Post(':id/printed')
@@ -64,4 +74,16 @@ export class PrintController {
   ): Promise<PrintJob> {
     return this.printing.markFailed(id, body.error);
   }
+}
+
+/** Every queue call has to name the printer it is for. */
+function requirePrinter(printerId: string | undefined): string {
+  const trimmed = printerId?.trim();
+  if (!trimmed) {
+    throw invalid(
+      'PRINTER_ID_REQUIRED',
+      'A print agent must send x-printer-id: the queue routes tickets by printer, not by whoever asks first',
+    );
+  }
+  return trimmed;
 }

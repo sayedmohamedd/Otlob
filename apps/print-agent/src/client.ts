@@ -3,6 +3,8 @@ import type { PrintJob } from '@dar/contracts';
 export interface AgentConfig {
   readonly apiBaseUrl: string;
   readonly deviceToken: string;
+  /** The printer this agent drives. The queue will not hand it any other's work. */
+  readonly printerId: string;
 }
 
 async function call<T>(
@@ -15,6 +17,7 @@ async function call<T>(
     method,
     headers: {
       'x-device-token': config.deviceToken,
+      'x-printer-id': config.printerId,
       ...(body === undefined ? {} : { 'content-type': 'application/json' }),
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),

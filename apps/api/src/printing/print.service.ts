@@ -48,10 +48,23 @@ export class PrintService {
     return rows.map(toJob);
   }
 
-  /** A job is claimable once its backoff has passed; the first attempt has none. */
-  async claimable(scope: PrintScope, now: Date = new Date()): Promise<PrintJob | null> {
+  /**
+   * A job is claimable once its backoff has passed; the first attempt has none.
+   * Only this printer's jobs are considered: a station's paper belongs to the
+   * printer at that station.
+   */
+  async claimable(
+    scope: PrintScope,
+    printerId: string,
+    now: Date = new Date(),
+  ): Promise<PrintJob | null> {
     const rows = await this.prisma.printJob.findMany({
-      where: { tenantId: scope.tenantId, branchId: scope.branchId, status: 'QUEUED' },
+      where: {
+        tenantId: scope.tenantId,
+        branchId: scope.branchId,
+        printerId,
+        status: 'QUEUED',
+      },
       orderBy: { createdAt: 'asc' },
       take: 20,
     });
@@ -63,9 +76,14 @@ export class PrintService {
     return ready ? toJob(ready) : null;
   }
 
-  async claim(id: string, now: Date = new Date()): Promise<PrintJob> {
+  async claim(id: string, printerId: string, now: Date = new Date()): Promise<PrintJob> {
     const job = await this.prisma.printJob.findUnique({ where: { id } });
     if (!job) throw notFound('TICKET_NOT_FOUND', 'That print job does not exist');
+    if (job.printerId !== printerId) {
+      throw conflict('PRINTER_MISMATCH', 'That job belongs to another printer', {
+        printerId: job.printerId,
+      });
+    }
     if (job.status !== 'QUEUED') {
       throw conflict('TICKET_STATE_INVALID', 'That job is not waiting to print', {
         status: job.status,
@@ -109,8 +127,27 @@ export class PrintService {
       include: {
         station: { select: { name: true, printerId: true } },
         branch: { select: { timezone: true } },
-        // The English name lives on the order line, not on the ticket item.
-        items: { include: { orderItem: { select: { nameSnapshotEn: true } } } },
+        // The English name and the modifiers live on the order line, not on the
+        // ticket item.
+        items: {
+          include: {
+            orderItem: {
+              select: {
+                nameSnapshotEn: true,
+                modifiers: {
+                  select: {
+                    groupNameSnapshot: true,
+                    optionNameSnapshotAr: true,
+                    optionNameSnapshotEn: true,
+                    // The snapshot keeps the Arabic group; the English group
+                    // still lives on the menu, for a printer without Arabic.
+                    modifierOption: { select: { group: { select: { nameEn: true } } } },
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     });
     if (!ticket) throw notFound('TICKET_NOT_FOUND', 'That ticket does not exist');
@@ -140,7 +177,15 @@ export function buildPayload(
       quantity: number;
       nameSnapshot: string;
       note: string | null;
-      orderItem: { nameSnapshotEn: string };
+      orderItem: {
+        nameSnapshotEn: string;
+        modifiers: {
+          groupNameSnapshot: string;
+          optionNameSnapshotAr: string;
+          optionNameSnapshotEn: string;
+          modifierOption: { group: { nameEn: string } };
+        }[];
+      };
     }[];
   },
   stationName: string,
@@ -158,6 +203,12 @@ export function buildPayload(
       name: item.nameSnapshot,
       nameAlt: item.orderItem.nameSnapshotEn,
       note: item.note,
+      modifiers: item.orderItem.modifiers.map((modifier) => ({
+        group: modifier.groupNameSnapshot,
+        groupAlt: modifier.modifierOption.group.nameEn,
+        name: modifier.optionNameSnapshotAr,
+        nameAlt: modifier.optionNameSnapshotEn,
+      })),
     })),
   };
 }

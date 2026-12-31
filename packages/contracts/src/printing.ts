@@ -21,6 +21,22 @@ export const kitchenTicketPrintPayloadSchema = z.object({
         /** The same dish in the other language, for printers that cannot shape Arabic. */
         nameAlt: z.string().min(1),
         note: z.string().nullable(),
+        /**
+         * The guest's structured choices ("بدون سمسم"), not free text. They are
+         * what the cook has to obey, so they travel with the dish (design 7.1).
+         * Optional because jobs queued before this field existed still parse.
+         */
+        modifiers: z
+          .array(
+            z.object({
+              /** The group the choice belongs to ("بدون"): without it "بصل" reads as extra onion. */
+              group: z.string().min(1),
+              groupAlt: z.string().min(1),
+              name: z.string().min(1),
+              nameAlt: z.string().min(1),
+            }),
+          )
+          .optional(),
       }),
     )
     .min(1),

@@ -50,6 +50,7 @@ export {
   kitchenTicketItemSchema,
   kitchenTicketSchema,
   kitchenTicketsSchema,
+  modifierLabel,
   ticketItemStatusSchema,
   ticketStatusSchema,
 } from './kitchen';

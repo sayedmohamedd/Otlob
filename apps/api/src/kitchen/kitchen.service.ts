@@ -8,6 +8,13 @@ import { PrismaService } from '../prisma/prisma.service';
 
 const LIVE_STATUSES = ['OPEN', 'IN_PROGRESS', 'READY'] as const;
 
+/** What a modifier looks like on the screen: the same pair the paper prints. */
+const MODIFIER_SELECT = {
+  groupNameSnapshot: true,
+  optionNameSnapshotAr: true,
+  optionNameSnapshotEn: true,
+} as const;
+
 type TicketRow = Awaited<ReturnType<KitchenService['loadTicket']>>;
 
 @Injectable()
@@ -37,7 +44,10 @@ export class KitchenService {
       orderBy: [{ createdAt: 'asc' }, { round: 'asc' }],
       include: {
         station: { select: { name: true } },
-        items: { orderBy: { nameSnapshot: 'asc' } },
+        items: {
+          orderBy: { nameSnapshot: 'asc' },
+          include: { orderItem: { select: { modifiers: { select: MODIFIER_SELECT } } } },
+        },
       },
     });
 
@@ -196,7 +206,10 @@ export class KitchenService {
       where: { id: ticketId },
       include: {
         station: { select: { name: true } },
-        items: { orderBy: { nameSnapshot: 'asc' } },
+        items: {
+          orderBy: { nameSnapshot: 'asc' },
+          include: { orderItem: { select: { modifiers: { select: MODIFIER_SELECT } } } },
+        },
       },
     });
   }
@@ -221,6 +234,12 @@ function toView(ticket: NonNullable<TicketRow>, stationName: string): KitchenTic
       name: item.nameSnapshot,
       quantity: item.quantity,
       note: item.note,
+      modifiers: item.orderItem.modifiers.map((modifier) => ({
+        group: modifier.groupNameSnapshot,
+        groupAlt: modifier.groupNameSnapshot,
+        name: modifier.optionNameSnapshotAr,
+        nameAlt: modifier.optionNameSnapshotEn,
+      })),
       status: item.status,
     })),
   };

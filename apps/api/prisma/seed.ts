@@ -438,6 +438,14 @@ const MENU: { nameAr: string; nameEn: string; items: ItemSeed[] }[] = [
   },
 ];
 
+/** One printer per station, as design 7.1 routes them; fixed ids so a dev agent can name one. */
+const STATION_PRINTERS: Record<string, string> = {
+  grill: 'a0000000-0000-4000-8000-000000000001',
+  fryer: 'a0000000-0000-4000-8000-000000000002',
+  drinks: 'a0000000-0000-4000-8000-000000000003',
+  pastry: 'a0000000-0000-4000-8000-000000000004',
+};
+
 const TABLES_TO_TRUNCATE = [
   'idempotency_key',
   'payment_allocation',
@@ -502,7 +510,13 @@ async function main(): Promise<void> {
   const stations = new Map<string, string>();
   for (const [index, station] of STATIONS.entries()) {
     const row = await prisma.station.create({
-      data: { tenantId: tenant.id, branchId: branch.id, name: station.name, sortOrder: index },
+      data: {
+        tenantId: tenant.id,
+        branchId: branch.id,
+        name: station.name,
+        sortOrder: index,
+        printerId: STATION_PRINTERS[station.key] ?? null,
+      },
     });
     stations.set(station.key, row.id);
   }

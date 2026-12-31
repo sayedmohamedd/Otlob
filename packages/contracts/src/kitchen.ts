@@ -31,6 +31,17 @@ export function formatAge(totalSeconds: number): string {
   return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
+/**
+ * How a modifier reads, on paper and on the screen. The group carries the
+ * meaning ("بدون" + "بصل"); when the option already repeats the group word
+ * ("العيش" + "عيش بلدي") it is said once, because a cook reading at 3m does not
+ * need the same word twice.
+ */
+export function modifierLabel(group: string, name: string): string {
+  const bare = group.replace(/^ال/, '').toLowerCase();
+  return name.toLowerCase().includes(bare) ? name : `${group} ${name}`;
+}
+
 export const ticketStatusSchema = z.enum(['OPEN', 'IN_PROGRESS', 'READY', 'BUMPED']);
 export const ticketItemStatusSchema = z.enum(['PENDING', 'STARTED', 'READY', 'VOIDED']);
 
@@ -40,6 +51,17 @@ export const kitchenTicketItemSchema = z.object({
   name: z.string().min(1),
   quantity: z.number().int().min(1),
   note: z.string().nullable(),
+  /** The same structured choices the paper carries, so screen and paper agree. */
+  modifiers: z
+    .array(
+      z.object({
+        group: z.string().min(1),
+        groupAlt: z.string().min(1),
+        name: z.string().min(1),
+        nameAlt: z.string().min(1),
+      }),
+    )
+    .optional(),
   status: ticketItemStatusSchema,
 });
 

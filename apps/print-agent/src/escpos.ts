@@ -1,4 +1,4 @@
-import type { KitchenTicketPrintPayload } from '@dar/contracts';
+import { modifierLabel, type KitchenTicketPrintPayload } from '@dar/contracts';
 
 /**
  * ESC/POS, written by hand.
@@ -110,6 +110,17 @@ export function renderTicket(
   for (const item of payload.items) {
     const name = script === 'latin' ? item.nameAlt : item.name;
     line(`${item.quantity} x ${name}`);
+    // Modifiers first, the note last: the structured choices are part of the
+    // dish, and the free-text note is the guest's last word on top of them.
+    for (const modifier of item.modifiers ?? []) {
+      line(
+        `   + ${
+          script === 'latin'
+            ? modifierLabel(modifier.groupAlt, modifier.nameAlt)
+            : modifierLabel(modifier.group, modifier.name)
+        }`,
+      );
+    }
     if (item.note) {
       push(COMMAND.boldOn);
       // A note is free text and is often Arabic. A printer that cannot shape

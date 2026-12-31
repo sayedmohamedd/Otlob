@@ -256,6 +256,12 @@ export class OrderRepository {
                   name: item.line.nameAr,
                   nameAlt: item.line.nameEn,
                   note: item.line.note,
+                  modifiers: item.line.modifiers.map((modifier) => ({
+                    group: modifier.groupNameAr,
+                    groupAlt: modifier.groupNameEn,
+                    name: modifier.nameAr,
+                    nameAlt: modifier.nameEn,
+                  })),
                 })),
               },
             },

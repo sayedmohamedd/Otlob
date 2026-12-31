@@ -3,6 +3,7 @@
 import {
   escalationOf,
   formatAge,
+  modifierLabel,
   type KitchenTicket,
   type KitchenTicketItem,
 } from '@dar/contracts';
@@ -76,6 +77,14 @@ export function TicketCard({ ticket, nowMs, busy, onBump, onItem }: TicketCardPr
                   </span>
                   <span className="text-[1.5rem] font-medium leading-tight">{item.name}</span>
                 </span>
+                {(item.modifiers ?? []).map((modifier, index) => (
+                  <span
+                    key={`${modifier.name}-${index}`}
+                    className="mt-1 block text-[1.15rem] leading-snug opacity-80"
+                  >
+                    + {modifierLabel(modifier.group, modifier.name)}
+                  </span>
+                ))}
                 {item.note ? (
                   <span className="mt-1 block text-[1.1rem] leading-snug opacity-80">
                     {item.note}

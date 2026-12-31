@@ -106,7 +106,11 @@ export class PrintService {
   async enqueueReprint(scope: PrintScope, ticketId: string): Promise<PrintJob> {
     const ticket = await this.prisma.kitchenTicket.findUnique({
       where: { id: ticketId },
-      include: { station: { select: { name: true, printerId: true } }, items: true },
+      include: {
+        station: { select: { name: true, printerId: true } },
+        // The English name lives on the order line, not on the ticket item.
+        items: { include: { orderItem: { select: { nameSnapshotEn: true } } } },
+      },
     });
     if (!ticket) throw notFound('TICKET_NOT_FOUND', 'That ticket does not exist');
 
@@ -131,7 +135,12 @@ export function buildPayload(
     tableLabel: string;
     round: number;
     createdAt: Date;
-    items: { quantity: number; nameSnapshot: string; note: string | null }[];
+    items: {
+      quantity: number;
+      nameSnapshot: string;
+      note: string | null;
+      orderItem: { nameSnapshotEn: string };
+    }[];
   },
   stationName: string,
 ): KitchenTicketPrintPayload {
@@ -144,6 +153,7 @@ export function buildPayload(
     items: ticket.items.map((item) => ({
       quantity: item.quantity,
       name: item.nameSnapshot,
+      nameAlt: item.orderItem.nameSnapshotEn,
       note: item.note,
     })),
   };

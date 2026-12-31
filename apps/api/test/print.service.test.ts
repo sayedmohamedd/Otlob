@@ -55,7 +55,14 @@ function harness(jobs: ReturnType<typeof job>[]) {
         round: 2,
         createdAt: new Date('2026-12-31T10:05:00.000Z'),
         station: { name: 'مشويات', printerId: null },
-        items: [{ quantity: 2, nameSnapshot: 'كفتة', note: 'بدون سمسم' }],
+        items: [
+          {
+            quantity: 2,
+            nameSnapshot: 'كفتة',
+            note: 'بدون سمسم',
+            orderItem: { nameSnapshotEn: 'Grilled kofta' },
+          },
+        ],
       })),
     },
   };
@@ -104,7 +111,12 @@ describe('PrintService', () => {
 
     expect(reprint.status).toBe('QUEUED');
     expect(reprint.payload.tableLabel).toBe('12');
-    expect(reprint.payload.items[0]).toEqual({ quantity: 2, name: 'كفتة', note: 'بدون سمسم' });
+    expect(reprint.payload.items[0]).toEqual({
+      quantity: 2,
+      name: 'كفتة',
+      nameAlt: 'Grilled kofta',
+      note: 'بدون سمسم',
+    });
     expect(JSON.stringify(reprint.payload)).not.toContain('price');
   });
 
@@ -124,7 +136,9 @@ describe('buildPayload', () => {
         tableLabel: '7',
         round: 3,
         createdAt: new Date('2026-12-31T10:00:00.000Z'),
-        items: [{ quantity: 1, nameSnapshot: 'شاي', note: null }],
+        items: [
+          { quantity: 1, nameSnapshot: 'شاي', note: null, orderItem: { nameSnapshotEn: 'Tea' } },
+        ],
       },
       'مشروبات',
     );
@@ -134,7 +148,7 @@ describe('buildPayload', () => {
       tableLabel: '7',
       round: 3,
       placedAt: '2026-12-31T10:00:00.000Z',
-      items: [{ quantity: 1, name: 'شاي', note: null }],
+      items: [{ quantity: 1, name: 'شاي', nameAlt: 'Tea', note: null }],
     });
   });
 });

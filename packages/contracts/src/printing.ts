@@ -16,6 +16,8 @@ export const kitchenTicketPrintPayloadSchema = z.object({
       z.object({
         quantity: z.number().int().min(1),
         name: z.string().min(1),
+        /** The same dish in the other language, for printers that cannot shape Arabic. */
+        nameAlt: z.string().min(1),
         note: z.string().nullable(),
       }),
     )

@@ -14,9 +14,11 @@ Sans and Plex Mono, Arabic first and RTL.
 
 ```
 apps/
-  api/            NestJS + Fastify. Menu, sessions, orders, kitchen, tables.
+  api/            NestJS + Fastify. Menu, sessions, orders, kitchen, tables,
+                  availability, the print queue.
   web/            Next.js App Router. The customer menu at /t/[qr],
                   the kitchen screen at /kds/[station].
+  print-agent/    Node. Claims print jobs and drives an ESC/POS printer.
 packages/
   contracts/      Zod schemas, money helpers, ticket escalation rules.
   tokens/         theme.css: the only place in the repo with a colour in it.
@@ -45,6 +47,26 @@ Then:
 
 `pnpm dev` runs a database in-process. If you would rather use a real Postgres,
 set `DATABASE_URL` and skip `pnpm db`; nothing else changes.
+
+## The print agent
+
+The agent runs inside the restaurant, because the cloud cannot reach a printer
+(design 7.1). It polls the queue, claims one job, renders ESC/POS, sends it, and
+reports what happened.
+
+```bash
+# a real network printer, ESC/POS on port 9100
+PRINTER_HOST=192.168.1.50 pnpm --filter @dar/print-agent start
+
+# no hardware: write the exact bytes to a file instead
+DRY_RUN_DIR=/tmp/paper pnpm --filter @dar/print-agent start -- --once
+```
+
+`PRINT_SCRIPT=latin` (the default) prints the Latin name of each dish, which
+every ESC/POS printer renders. Arabic item names are refused rather than printed
+as separated letters, and an Arabic note prints as `NOTE IN ARABIC - SEE THE
+SCREEN` so the ticket stays honest about what it cannot say. The bitmap path
+(`GS v 0`) that would print Arabic properly is not built yet.
 
 ## The core loop
 
@@ -134,11 +156,10 @@ closed bill, and a round waiting for confirmation.
 - **Staff auth.** Staff routes use one device token, not per-device registration
   with a manager issuing tokens (design 4.3). There is no waiter app, so the
   confirmation step exists in the API but has no screen.
-- **The print agent.** The queue is real: a fired round writes one `print_job` per
-  ticket with the content a printer needs and no prices, and the agent API claims,
-  prints, retries three times with backoff and gives up. What is missing is the
-  agent itself: the ESC/POS renderer and the process that talks to a printer over
-  the network. Until that exists nothing reaches paper.
+- **Arabic on paper.** The agent's ESC/POS renderer refuses Arabic text instead
+  of printing separated letters, and the bitmap path (`GS v 0`) is not built. A
+  ticket prints with Latin dish names and a pointer to the screen for an Arabic
+  note. Nothing has been tested against a physical printer.
 - **Payments, bills, splits, shifts.** Phase 4.
 - **Void with reason and serve.** Phase 3. Sold out is built: the kitchen screen
   toggles it at `/kds/[station]/items`, with ten seconds to undo, and the order

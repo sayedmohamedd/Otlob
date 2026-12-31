@@ -252,6 +252,7 @@ export class OrderRepository {
                 items: items.map((item) => ({
                   quantity: item.line.quantity,
                   name: item.line.nameAr,
+                  nameAlt: item.line.nameEn,
                   note: item.line.note,
                 })),
               },

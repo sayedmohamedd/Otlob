@@ -15,6 +15,7 @@ export function useCart(qr: string): {
   add: (line: CartLine) => void;
   changeQuantity: (lineId: string, quantity: number) => void;
   remove: (lineId: string) => void;
+  clear: () => void;
 } {
   const storageKey = `${STORAGE_PREFIX}${qr}`;
   const [lines, setLines] = useState<CartLine[]>([]);
@@ -50,5 +51,7 @@ export function useCart(qr: string): {
     [],
   );
 
-  return { lines, totals: cartTotals(lines), add, changeQuantity, remove };
+  const clear = useCallback(() => setLines([]), []);
+
+  return { lines, totals: cartTotals(lines), add, changeQuantity, remove, clear };
 }

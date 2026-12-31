@@ -88,6 +88,10 @@ model Branch {
   timezone  String   @default("Africa/Cairo") @db.VarChar(60)
   phone     String?  @db.VarChar(30)
   isActive  Boolean  @default(true) @map("is_active")
+  // Whether the first round of a QR session fires without a waiter confirming
+  // it. Design decision 5: staff confirmation is the default, and a branch can
+  // switch it off once it trusts its floor.
+  autoConfirmOrders Boolean @default(false) @map("auto_confirm_orders")
   createdAt DateTime @default(now()) @map("created_at")
 
   tenant             Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
@@ -850,4 +854,21 @@ model Shift {
 
   @@index([tenantId, branchId, closedAt])
   @@map("shift")
+}
+
+// ---------------------------------------------------------------- idempotency
+
+/// Every POST that creates kitchen work carries an Idempotency-Key. The stored
+/// response is what a replay gets, so a double tap or a retry after a dropped
+/// connection can never cook a round twice (design 4.1, 7.5).
+model IdempotencyKey {
+  id        String   @id @default(uuid()) @db.Uuid
+  scope     String   @db.VarChar(120)
+  key       String   @db.VarChar(120)
+  response  Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([scope, key])
+  @@index([createdAt])
+  @@map("idempotency_key")
 }

@@ -1,9 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { MenuItem, MenuResponse } from '@dar/contracts';
+import type { MenuItem, MenuResponse, PlacedOrder } from '@dar/contracts';
 import { useCart } from '@/lib/use-cart';
+import { useSession } from '@/lib/use-session';
 import { buildLine } from '@/lib/cart';
+import { submitOrder } from '@/lib/order-api';
+import { orderErrorMessage } from '@/lib/order-request';
 import { CartBar } from './CartBar';
 import { CartSheet } from './CartSheet';
 import { CategoryNav } from './CategoryNav';
@@ -21,6 +24,13 @@ export function MenuScreen({ menu, qr }: { readonly menu: MenuResponse; readonly
   const [sheetItem, setSheetItem] = useState<MenuItem | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const cart = useCart(qr);
+  const { session } = useSession(qr);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [sent, setSent] = useState<PlacedOrder | null>(null);
+  // One key per attempt: a retry after a dropped connection returns the round
+  // that was already written instead of cooking it twice (design 4.1).
+  const idempotencyKey = useRef<string | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const activeIndex = Math.max(
@@ -88,6 +98,31 @@ export function MenuScreen({ menu, qr }: { readonly menu: MenuResponse; readonly
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
+  const send = useCallback(async (): Promise<void> => {
+    if (!session || sending || cart.lines.length === 0) return;
+    const key = idempotencyKey.current ?? crypto.randomUUID();
+    idempotencyKey.current = key;
+
+    setSending(true);
+    setSendError(null);
+    const result = await submitOrder(session, cart.lines, key);
+    setSending(false);
+
+    if (result.ok) {
+      setSent(result.data);
+      cart.clear();
+      idempotencyKey.current = null;
+      return;
+    }
+    setSendError(orderErrorMessage(result.code, result.details));
+  }, [cart, sending, session]);
+
+  const closeCart = (): void => {
+    setCartOpen(false);
+    setSent(null);
+    setSendError(null);
+  };
+
   const selectItem = (item: MenuItem): void => {
     if (item.modifierGroups.length === 0) {
       cart.add(buildLine(item, [], 1, ''));
@@ -148,9 +183,14 @@ export function MenuScreen({ menu, qr }: { readonly menu: MenuResponse; readonly
         open={cartOpen}
         lines={cart.lines}
         totalMinor={cart.totals.totalMinor}
-        onClose={() => setCartOpen(false)}
+        session={session}
+        sending={sending}
+        error={sendError}
+        sent={sent}
+        onClose={closeCart}
         onChangeQuantity={cart.changeQuantity}
         onRemove={cart.remove}
+        onSend={() => void send()}
       />
     </main>
   );

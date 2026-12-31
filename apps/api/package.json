@@ -8,7 +8,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "db:generate": "prisma generate",
-    "db:migrate": "prisma db execute --file prisma/migrations/0001_init/migration.sql --schema prisma/schema.prisma",
+    "db:migrate": "prisma db execute --file prisma/migrations/0001_init/migration.sql --schema prisma/schema.prisma && prisma db execute --file prisma/migrations/0002_ordering/migration.sql --schema prisma/schema.prisma",
     "db:seed": "tsx prisma/seed.ts",
     "postinstall": "prisma generate"
   },

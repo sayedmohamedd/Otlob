@@ -431,6 +431,7 @@ const MENU: { nameAr: string; nameEn: string; items: ItemSeed[] }[] = [
 ];
 
 const TABLES_TO_TRUNCATE = [
+  'idempotency_key',
   'payment_allocation',
   'refund',
   'discount',
@@ -479,6 +480,10 @@ async function main(): Promise<void> {
       address: 'شارع جامعة الدول العربية، المهندسين، الجيزة',
       timezone: 'Africa/Cairo',
       phone: '+20 100 000 0000',
+      // Development branch: a QR order fires straight to the kitchen, because
+      // this round has no waiter app to confirm it. The default for a real
+      // branch is staff confirmation (design decision 5).
+      autoConfirmOrders: true,
     },
   });
 

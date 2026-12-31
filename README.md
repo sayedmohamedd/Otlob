@@ -134,7 +134,11 @@ closed bill, and a round waiting for confirmation.
 - **Staff auth.** Staff routes use one device token, not per-device registration
   with a manager issuing tokens (design 4.3). There is no waiter app, so the
   confirmation step exists in the API but has no screen.
-- **Printing.** No print agent, no `print_job` rows: the screen is the record.
+- **The print agent.** The queue is real: a fired round writes one `print_job` per
+  ticket with the content a printer needs and no prices, and the agent API claims,
+  prints, retries three times with backoff and gives up. What is missing is the
+  agent itself: the ESC/POS renderer and the process that talks to a printer over
+  the network. Until that exists nothing reaches paper.
 - **Payments, bills, splits, shifts.** Phase 4.
 - **Void with reason and serve.** Phase 3. Sold out is built: the kitchen screen
   toggles it at `/kds/[station]/items`, with ten seconds to undo, and the order

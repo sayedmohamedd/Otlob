@@ -177,14 +177,11 @@ export async function setSoldOut(
   token: string,
 ): Promise<Result<MenuAvailabilityItem>> {
   try {
-    const response = await fetch(
-      `${API_BASE_URL}/v1/menu-items/${menuItemId}/sold-out`,
-      {
-        method: 'POST',
-        headers: { ...deviceHeaders(token), 'content-type': 'application/json' },
-        body: JSON.stringify({ soldOut }),
-      },
-    );
+    const response = await fetch(`${API_BASE_URL}/v1/menu-items/${menuItemId}/sold-out`, {
+      method: 'POST',
+      headers: { ...deviceHeaders(token), 'content-type': 'application/json' },
+      body: JSON.stringify({ soldOut }),
+    });
     if (!response.ok) return { ok: false, ...(await readError(response)) };
     const parsed = menuAvailabilityItemSchema.safeParse(await response.json());
     return parsed.success

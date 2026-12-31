@@ -26,11 +26,16 @@ export {
   menuAvailabilitySchema,
   soldOutRequestSchema,
 } from './availability';
-export type {
-  MenuAvailability,
-  MenuAvailabilityItem,
-  SoldOutRequest,
-} from './availability';
+export type { MenuAvailability, MenuAvailabilityItem, SoldOutRequest } from './availability';
+export {
+  PRINT_JOB_STATUSES,
+  PRINT_MAX_ATTEMPTS,
+  kitchenTicketPrintPayloadSchema,
+  printFailureSchema,
+  printJobSchema,
+  printJobsSchema,
+} from './printing';
+export type { KitchenTicketPrintPayload, PrintJob, PrintJobs } from './printing';
 export { apiErrorSchema, ERROR_CODES } from './errors';
 export type { ApiError, ErrorCode } from './errors';
 export {

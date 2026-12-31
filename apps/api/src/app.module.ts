@@ -8,6 +8,7 @@ import { KitchenModule } from './kitchen/kitchen.module';
 import { MenuModule } from './menu/menu.module';
 import { OrdersModule } from './orders/orders.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { PrintingModule } from './printing/printing.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { TablesModule } from './tables/tables.module';
 
@@ -22,6 +23,7 @@ import { TablesModule } from './tables/tables.module';
     SessionsModule,
     OrdersModule,
     KitchenModule,
+    PrintingModule,
     TablesModule,
   ],
   controllers: [HealthController],

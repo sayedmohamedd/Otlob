@@ -49,11 +49,15 @@ export function SoldOutScreen({
 
     const result = await setSoldOut(item.id, soldOut, token);
     if (!result.ok) {
-      setItems((current) => current.map((candidate) => (candidate.id === item.id ? item : candidate)));
+      setItems((current) =>
+        current.map((candidate) => (candidate.id === item.id ? item : candidate)),
+      );
       setError(result.code);
       return;
     }
-    setItems((current) => current.map((candidate) => (candidate.id === item.id ? result.data : candidate)));
+    setItems((current) =>
+      current.map((candidate) => (candidate.id === item.id ? result.data : candidate)),
+    );
 
     if (soldOut) {
       if (undoTimer.current) clearTimeout(undoTimer.current);
@@ -74,7 +78,10 @@ export function SoldOutScreen({
   const filtered = items.filter((item) => {
     const needle = query.trim();
     if (needle === '') return true;
-    return item.name.includes(needle) || (item.nameAlt ?? '').toLowerCase().includes(needle.toLowerCase());
+    return (
+      item.name.includes(needle) ||
+      (item.nameAlt ?? '').toLowerCase().includes(needle.toLowerCase())
+    );
   });
   const soldOutCount = items.filter((item) => item.soldOut).length;
 
@@ -82,7 +89,10 @@ export function SoldOutScreen({
     <main className="min-h-dvh bg-paper pb-28 text-ink">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-rule px-8 py-4">
         <div className="flex items-baseline gap-4">
-          <Link href={`/kds/${stationId}`} className="text-[1.05rem] text-ink-2 underline underline-offset-4">
+          <Link
+            href={`/kds/${stationId}`}
+            className="text-[1.05rem] text-ink-2 underline underline-offset-4"
+          >
             رجوع للتذاكر
           </Link>
           <h1 className="text-[1.9rem] font-bold leading-none">خلص من المنيو</h1>

@@ -7,6 +7,11 @@ import { DeviceGuard } from '../auth/device.guard';
 import { KitchenService } from './kitchen.service';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- injected at runtime
 import { OutboxPublisher } from '../events/outbox.publisher';
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports -- injected at runtime
+import { PrintService } from '../printing/print.service';
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports -- injected at runtime
+import { PrismaService } from '../prisma/prisma.service';
+import { activeBranchScope } from '../common/scope';
 import { z } from 'zod';
 
 const stationQuerySchema = z.object({ station: z.string().uuid() });
@@ -25,6 +30,8 @@ export class KitchenController {
   constructor(
     private readonly kitchen: KitchenService,
     private readonly outbox: OutboxPublisher,
+    private readonly printing: PrintService,
+    private readonly prisma: PrismaService,
   ) {}
 
   @Get('stations')
@@ -52,6 +59,12 @@ export class KitchenController {
   @Post('tickets/:ticketId/bump')
   async bump(@Param('ticketId') ticketId: string): Promise<KitchenTicket> {
     return this.kitchen.bumpTicket(ticketId, null);
+  }
+
+  /** Paper can be re-run for any ticket, however many times. */
+  @Post('tickets/:ticketId/reprint')
+  async reprint(@Param('ticketId') ticketId: string) {
+    return this.printing.enqueueReprint(await activeBranchScope(this.prisma), ticketId);
   }
 
   @Post('tickets/:ticketId/items/:itemId')

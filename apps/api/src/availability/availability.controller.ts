@@ -7,6 +7,7 @@ import { DeviceGuard } from '../auth/device.guard';
 import { AvailabilityService } from './availability.service';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- injected at runtime
 import { PrismaService } from '../prisma/prisma.service';
+import { activeBranchScope } from '../common/scope';
 
 /**
  * Menu availability, from the kitchen screen. The design puts this under menu
@@ -34,13 +35,7 @@ export class AvailabilityController {
     return this.availability.setSoldOut(await this.scope(), id, body.soldOut, null);
   }
 
-  /** This round is one branch; the branch comes from the server, never the body. */
   private async scope(): Promise<{ tenantId: string; branchId: string }> {
-    const branch = await this.prisma.branch.findFirst({
-      where: { isActive: true },
-      orderBy: { createdAt: 'asc' },
-    });
-    if (!branch) throw new Error('No active branch is configured');
-    return { tenantId: branch.tenantId, branchId: branch.id };
+    return activeBranchScope(this.prisma);
   }
 }

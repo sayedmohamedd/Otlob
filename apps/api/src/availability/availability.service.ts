@@ -116,7 +116,9 @@ export class AvailabilityService {
 }
 
 /** The newest availability change on this branch, as a cache-busting version. */
-function versionOf(items: readonly { branchOverrides: readonly { soldOutAt: Date | null }[] }[]): string {
+function versionOf(
+  items: readonly { branchOverrides: readonly { soldOutAt: Date | null }[] }[],
+): string {
   let newest = 0;
   for (const item of items) {
     for (const override of item.branchOverrides) {

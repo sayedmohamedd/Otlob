@@ -230,9 +230,33 @@ export class OrderRepository {
                 })),
               },
             },
-            include: { station: { select: { name: true } } },
+            include: { station: { select: { name: true, printerId: true } } },
           });
           tickets.push({ id: ticket.id, stationId, stationName: ticket.station.name });
+          // Paper is the safety net under the screen (design 7.1). The job is
+          // queued in the same transaction as the ticket, so a printed ticket
+          // can never describe food the kitchen was not told about.
+          await tx.printJob.create({
+            data: {
+              tenantId: session.tenantId,
+              branchId: session.branchId,
+              printerId: ticket.station.printerId,
+              kind: 'KITCHEN_TICKET',
+              status: 'QUEUED',
+              payload: {
+                ticketId: ticket.id,
+                station: ticket.station.name,
+                tableLabel: session.tableLabel,
+                round,
+                placedAt: now.toISOString(),
+                items: items.map((item) => ({
+                  quantity: item.line.quantity,
+                  name: item.line.nameAr,
+                  note: item.line.note,
+                })),
+              },
+            },
+          });
           await tx.outboxEvent.create({
             data: {
               tenantId: session.tenantId,

@@ -1,10 +1,13 @@
 import {
   kitchenStationsSchema,
+  menuAvailabilityItemSchema,
+  menuAvailabilitySchema,
   kitchenTicketsSchema,
   placedOrderSchema,
   tableSessionSchema,
   tablesResponseSchema,
   type KitchenStation,
+  type MenuAvailabilityItem,
   type KitchenTicket,
   type PlacedOrder,
   type TableRow,
@@ -144,6 +147,48 @@ export async function fetchTables(token: string): Promise<Result<TableRow[]>> {
     const parsed = tablesResponseSchema.safeParse(await response.json());
     return parsed.success
       ? { ok: true, data: parsed.data.tables }
+      : { ok: false, code: 'INTERNAL', message: '' };
+  } catch {
+    return { ok: false, code: 'NETWORK', message: '' };
+  }
+}
+
+export async function fetchAvailability(
+  token: string,
+): Promise<Result<{ menuVersion: string; items: MenuAvailabilityItem[] }>> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/v1/menu-items`, {
+      headers: deviceHeaders(token),
+      cache: 'no-store',
+    });
+    if (!response.ok) return { ok: false, ...(await readError(response)) };
+    const parsed = menuAvailabilitySchema.safeParse(await response.json());
+    return parsed.success
+      ? { ok: true, data: { menuVersion: parsed.data.menuVersion, items: parsed.data.items } }
+      : { ok: false, code: 'INTERNAL', message: '' };
+  } catch {
+    return { ok: false, code: 'NETWORK', message: '' };
+  }
+}
+
+export async function setSoldOut(
+  menuItemId: string,
+  soldOut: boolean,
+  token: string,
+): Promise<Result<MenuAvailabilityItem>> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/v1/menu-items/${menuItemId}/sold-out`,
+      {
+        method: 'POST',
+        headers: { ...deviceHeaders(token), 'content-type': 'application/json' },
+        body: JSON.stringify({ soldOut }),
+      },
+    );
+    if (!response.ok) return { ok: false, ...(await readError(response)) };
+    const parsed = menuAvailabilityItemSchema.safeParse(await response.json());
+    return parsed.success
+      ? { ok: true, data: parsed.data }
       : { ok: false, code: 'INTERNAL', message: '' };
   } catch {
     return { ok: false, code: 'NETWORK', message: '' };

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { KitchenTicket } from '@dar/contracts';
 import { escalationOf } from '@dar/contracts';
@@ -83,6 +84,12 @@ export function KdsBoard({
         </div>
 
         <div className="flex items-center gap-3">
+          <Link
+            href={`/kds/${stationId}/items`}
+            className="h-11 rounded-md border border-ring px-4 py-3 text-[1rem] font-semibold leading-none text-ink-2"
+          >
+            خلص من المنيو
+          </Link>
           <span
             className={`rounded-sm border px-3 py-1.5 text-[0.95rem] leading-none ${
               link === 'live' ? 'border-green-700 text-green-700' : 'border-ring text-ink-2'

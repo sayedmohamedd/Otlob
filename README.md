@@ -136,6 +136,8 @@ closed bill, and a round waiting for confirmation.
   confirmation step exists in the API but has no screen.
 - **Printing.** No print agent, no `print_job` rows: the screen is the record.
 - **Payments, bills, splits, shifts.** Phase 4.
-- **Void with reason, serve, sold-out from the KDS.** Phase 3.
+- **Void with reason and serve.** Phase 3. Sold out is built: the kitchen screen
+  toggles it at `/kds/[station]/items`, with ten seconds to undo, and the order
+  endpoint refuses a dish that is off.
 - **Offline queue.** The screen keeps its last known state and says when it is
   reconnecting, but bumps made offline are not queued yet.

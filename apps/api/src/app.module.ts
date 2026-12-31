@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
+import { AvailabilityModule } from './availability/availability.module';
 import { ConfigModule } from './config.module';
 import { EventsModule } from './events/events.module';
 import { HealthController } from './health/health.controller';
@@ -17,6 +18,7 @@ import { TablesModule } from './tables/tables.module';
     AuthModule,
     EventsModule,
     MenuModule,
+    AvailabilityModule,
     SessionsModule,
     OrdersModule,
     KitchenModule,

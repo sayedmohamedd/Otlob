@@ -21,6 +21,16 @@ export type {
   ModifierOption,
   MoneyPayload,
 } from './menu';
+export {
+  menuAvailabilityItemSchema,
+  menuAvailabilitySchema,
+  soldOutRequestSchema,
+} from './availability';
+export type {
+  MenuAvailability,
+  MenuAvailabilityItem,
+  SoldOutRequest,
+} from './availability';
 export { apiErrorSchema, ERROR_CODES } from './errors';
 export type { ApiError, ErrorCode } from './errors';
 export {

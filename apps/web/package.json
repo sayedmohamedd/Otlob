@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@dar/api": "workspace:*",
     "@dar/contracts": "workspace:*",
     "@dar/tokens": "workspace:*",
     "next": "^16.5.3",
@@ -17,15 +18,16 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@fontsource/ibm-plex-sans": "^6.0.2",
+    "@fontsource/ibm-plex-sans-arabic": "^6.0.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "fastify": "^5.12.10",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
-    "vitest": "^5.1.2",
-    "@fontsource/ibm-plex-sans": "^6.0.2",
-    "@fontsource/ibm-plex-sans-arabic": "^6.0.1",
-    "@fontsource/ibm-plex-mono": "^6.0.2"
+    "vitest": "^5.1.2"
   }
 }

@@ -4,7 +4,7 @@
  * truncates first, so it can be run as often as needed in development.
  */
 import { createHash } from 'node:crypto';
-import { PrismaClient } from '../src/generated/prisma/index.js';
+import { PrismaClient } from '@prisma/client';
 
 // `pnpm db:seed` runs this with tsx, which does not read .env the way the API
 // does. Reading it here means the documented setup works with no exported vars.

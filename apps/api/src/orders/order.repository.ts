@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '../generated/prisma/index.js';
+import type { Prisma } from '@prisma/client';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- injected at runtime
 import { PrismaService } from '../prisma/prisma.service';
 import type { OrderableItem, PricedLine, RoundResult, SessionRow } from './order.types';

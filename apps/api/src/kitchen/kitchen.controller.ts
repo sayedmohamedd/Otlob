@@ -134,7 +134,7 @@ function headerValue(value: string | string[] | undefined): string | null {
   return null;
 }
 
-function asKitchenEvent(payload: Record<string, unknown>): KitchenEvent | null {
+export function asKitchenEvent(payload: Record<string, unknown>): KitchenEvent | null {
   const type = payload.type;
   if (type !== 'ticket.created' && type !== 'ticket.updated' && type !== 'order.placed')
     return null;

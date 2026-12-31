@@ -5,7 +5,7 @@ import type { TableDisplayStatus, TableRow } from '@dar/contracts';
 const LABEL: Record<TableDisplayStatus, string> = {
   FREE: 'فاضية',
   SEATED: 'قاعدين',
-  ORDERED: 'طلبات',
+  ORDERED: 'اتطلب',
   EATING: 'بيأكلوا',
   BILL: 'الحساب',
   CLEANING: 'تنضيف',
@@ -20,14 +20,14 @@ export function FloorStrip({ tables }: { readonly tables: readonly TableRow[] })
 
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-rule bg-paper px-8 py-2">
-      <span className="text-[0.95rem] text-ink-3">الصالة</span>
+      <span className="text-[1.05rem] text-ink-2">الصالة</span>
       {busy.length === 0 ? (
-        <span className="text-[0.95rem] text-ink-3">مفيش طاولات مفتوحة</span>
+        <span className="text-[1.05rem] text-ink-2">مفيش طاولات مفتوحة</span>
       ) : (
         busy.map((table) => (
           <span
             key={table.id}
-            className={`flex items-center gap-2 rounded-sm border px-3 py-1 text-[0.95rem] leading-none ${
+            className={`flex items-center gap-2 rounded-sm border px-3 py-1.5 text-[1.05rem] leading-none ${
               table.status === 'BILL'
                 ? 'border-black bg-black text-paper'
                 : 'border-ring bg-card text-ink'

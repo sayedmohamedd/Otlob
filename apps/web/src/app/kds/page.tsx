@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { fetchStations } from '@/lib/order-api';
+import { ticketCountShort } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +27,9 @@ export default async function KitchenHomePage() {
                 className="flex items-center justify-between rounded-md border border-ring bg-card px-5 py-4 text-[1.25rem] font-semibold"
               >
                 <span>{station.name}</span>
-                <span className="nums text-[1rem] text-ink-3">{station.openTickets} تذكرة</span>
+                <span className="text-[1rem] text-ink-3">
+                  {ticketCountShort(station.openTickets)}
+                </span>
               </Link>
             </li>
           ))}

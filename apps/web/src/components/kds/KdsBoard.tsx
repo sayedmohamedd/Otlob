@@ -8,6 +8,7 @@ import { TicketCard } from './TicketCard';
 import { useLateAlarm } from './alarm';
 import { useKitchenBoard, type LinkState } from './use-kitchen-board';
 import { itemAction, ticketAction } from '@/lib/order-api';
+import { ticketCount } from '@/lib/format';
 
 const COLUMNS: { status: KitchenTicket['status']; title: string }[] = [
   { status: 'OPEN', title: 'جديد' },
@@ -15,18 +16,10 @@ const COLUMNS: { status: KitchenTicket['status']; title: string }[] = [
   { status: 'READY', title: 'جاهز' },
 ];
 
-/** Arabic counts: 1, 2, 3-10 and 11+ each take a different form of the noun. */
-function ticketCountLabel(count: number): string {
-  if (count === 1) return 'تذكرة واحدة على الشاشة';
-  if (count === 2) return 'تذكرتين على الشاشة';
-  if (count >= 3 && count <= 10) return `${count} تذاكر على الشاشة`;
-  return `${count} تذكرة على الشاشة`;
-}
-
 const LINK_LABEL: Record<LinkState, string> = {
   connecting: 'بيوصل…',
   live: 'متصل',
-  polling: 'بيحدّث كل ٥ ثواني',
+  polling: 'بيحدّث كل 5 ثواني',
 };
 
 export function KdsBoard({
@@ -159,7 +152,7 @@ export function KdsBoard({
                   />
                 ))}
                 {inColumn.length === 0 ? (
-                  <p className="py-6 text-[1.05rem] text-ink-3">مفيش تذاكر</p>
+                  <p className="py-8 text-[1.3rem] text-ink-2">مفيش تذاكر</p>
                 ) : null}
               </div>
             </section>
@@ -167,9 +160,9 @@ export function KdsBoard({
         })}
       </div>
 
-      <footer className="flex items-center justify-between border-t border-rule px-8 py-3 text-[0.95rem] text-ink-3">
-        <span>التأخير بيتحسب من وقت الطلب: أحمر فاتح عند الوقت المستهدف، أسود عند مرة ونص.</span>
-        <span className="nums">{ticketCountLabel(tickets.length)}</span>
+      <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-rule px-8 py-4 text-[1.1rem] leading-tight text-ink-2">
+        <span>التأخير بيتحسب من وقت الطلب: قرمزي فاتح عند الوقت المستهدف، وأسود عند مرة ونص.</span>
+        <span>{ticketCount(tickets.length)}</span>
       </footer>
     </main>
   );

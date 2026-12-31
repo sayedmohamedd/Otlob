@@ -61,3 +61,23 @@ export function countFact(count: number): {
   if (count >= 3 && count <= 10) return { value: String(count), label: 'أصناف' };
   return { value: String(count), label: 'صنف' };
 }
+
+/**
+ * How many tickets are on a screen, in the form Arabic counts take: one, two,
+ * three to ten, then the singular again. Latin digits, like every other number
+ * in this product, so a screen and a bill never disagree about a digit.
+ */
+export function ticketCount(count: number): string {
+  if (count === 1) return 'تذكرة واحدة على الشاشة';
+  if (count === 2) return 'تذكرتين على الشاشة';
+  if (count >= 3 && count <= 10) return `${count} تذاكر على الشاشة`;
+  return `${count} تذكرة على الشاشة`;
+}
+
+/** The same forms without "على الشاشة", for a list row. */
+export function ticketCountShort(count: number): string {
+  if (count === 1) return 'تذكرة واحدة';
+  if (count === 2) return 'تذكرتين';
+  if (count >= 3 && count <= 10) return `${count} تذاكر`;
+  return `${count} تذكرة`;
+}

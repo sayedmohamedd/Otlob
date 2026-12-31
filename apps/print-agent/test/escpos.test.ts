@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { KitchenTicketPrintPayload } from '@dar/contracts';
-import { ArabicNeedsBitmap, previewTicket, renderTicket } from '../src/escpos';
+import { ArabicNeedsBitmap, BadTimezone, formatPlacedTime, previewTicket, renderTicket } from '../src/escpos';
 
 const payload: KitchenTicketPrintPayload = {
   ticketId: '2fb395b3-9ae6-4d71-9d95-a8ceb2e12e63',
@@ -84,5 +84,9 @@ describe('renderTicket', () => {
 
   it('has a preview that says the same thing in one line per item', () => {
     expect(previewTicket(payload)).toContain('2 x Grilled kofta (بدون سمسم)');
+  });
+
+  it('refuses an unknown timezone instead of printing UTC', () => {
+    expect(() => formatPlacedTime('2026-12-31T10:36:29.839Z', 'Mars/Olympus')).toThrow(BadTimezone);
   });
 });

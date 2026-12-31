@@ -43,8 +43,18 @@ const hasArabic = (value: string): boolean => /[\u0600-\u06FF]/.test(value);
  * The time the round was placed, in the branch's own timezone, as 24-hour HH:MM.
  * A kitchen reads the wall clock, not UTC, and lateness is measured against it.
  */
+export class BadTimezone extends Error {
+  constructor(timezone: string) {
+    super(`the branch timezone "${timezone}" is not a timezone this machine knows`);
+    this.name = 'BadTimezone';
+  }
+}
+
 export function formatPlacedTime(placedAt: string, timezone: string): string {
   const date = new Date(placedAt);
+  if (Number.isNaN(date.getTime())) {
+    throw new BadTimezone(`placedAt is not a date (${placedAt})`);
+  }
   try {
     return new Intl.DateTimeFormat('en-GB', {
       hour: '2-digit',
@@ -53,12 +63,9 @@ export function formatPlacedTime(placedAt: string, timezone: string): string {
       timeZone: timezone,
     }).format(date);
   } catch {
-    return new Intl.DateTimeFormat('en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-      timeZone: 'UTC',
-    }).format(date);
+    // Printing UTC here would put a plausible, wrong time in a kitchen that
+    // measures lateness from it. A failed job with a reason is the honest end.
+    throw new BadTimezone(timezone);
   }
 }
 

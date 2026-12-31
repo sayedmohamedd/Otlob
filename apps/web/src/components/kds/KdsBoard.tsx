@@ -15,6 +15,14 @@ const COLUMNS: { status: KitchenTicket['status']; title: string }[] = [
   { status: 'READY', title: 'جاهز' },
 ];
 
+/** Arabic counts: 1, 2, 3-10 and 11+ each take a different form of the noun. */
+function ticketCountLabel(count: number): string {
+  if (count === 1) return 'تذكرة واحدة على الشاشة';
+  if (count === 2) return 'تذكرتين على الشاشة';
+  if (count >= 3 && count <= 10) return `${count} تذاكر على الشاشة`;
+  return `${count} تذكرة على الشاشة`;
+}
+
 const LINK_LABEL: Record<LinkState, string> = {
   connecting: 'بيوصل…',
   live: 'متصل',
@@ -161,7 +169,7 @@ export function KdsBoard({
 
       <footer className="flex items-center justify-between border-t border-rule px-8 py-3 text-[0.95rem] text-ink-3">
         <span>التأخير بيتحسب من وقت الطلب: أحمر فاتح عند الوقت المستهدف، أسود عند مرة ونص.</span>
-        <span className="nums">{tickets.length} تذكرة على الشاشة</span>
+        <span className="nums">{ticketCountLabel(tickets.length)}</span>
       </footer>
     </main>
   );

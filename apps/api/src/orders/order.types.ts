@@ -76,6 +76,7 @@ export interface SessionRow {
   readonly tableId: string;
   readonly tableLabel: string;
   readonly status: string;
+  readonly timezone: string;
   readonly autoConfirmOrders: boolean;
   readonly firstOrderAt: Date | null;
 }

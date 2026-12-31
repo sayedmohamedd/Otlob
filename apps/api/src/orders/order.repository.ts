@@ -43,6 +43,7 @@ export class OrderRepository {
       tableId: session.tableId,
       tableLabel: session.table.label,
       status: session.status,
+      timezone: session.branch.timezone,
       autoConfirmOrders: session.branch.autoConfirmOrders,
       firstOrderAt: session.firstOrderAt,
     };
@@ -249,6 +250,7 @@ export class OrderRepository {
                 tableLabel: session.tableLabel,
                 round,
                 placedAt: now.toISOString(),
+                timezone: session.timezone,
                 items: items.map((item) => ({
                   quantity: item.line.quantity,
                   name: item.line.nameAr,

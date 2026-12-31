@@ -11,6 +11,8 @@ export const kitchenTicketPrintPayloadSchema = z.object({
   tableLabel: z.string().min(1),
   round: z.number().int().min(1),
   placedAt: z.string().datetime(),
+  /** The branch's timezone: a ticket shows the time the kitchen is living in. */
+  timezone: z.string().min(1),
   items: z
     .array(
       z.object({

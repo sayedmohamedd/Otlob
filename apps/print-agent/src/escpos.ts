@@ -39,12 +39,34 @@ export class ArabicNeedsBitmap extends Error {
 
 const hasArabic = (value: string): boolean => /[\u0600-\u06FF]/.test(value);
 
+/**
+ * The time the round was placed, in the branch's own timezone, as 24-hour HH:MM.
+ * A kitchen reads the wall clock, not UTC, and lateness is measured against it.
+ */
+export function formatPlacedTime(placedAt: string, timezone: string): string {
+  const date = new Date(placedAt);
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: timezone,
+    }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: 'UTC',
+    }).format(date);
+  }
+}
+
 export interface RenderOptions {
-  /** Which language to print. `latin` is the only one that prints today. */
+  /** `latin` prints the Latin dish name; `arabic` is handled by the raster path. */
   readonly script?: PrintScript;
-  /** 80mm paper holds 48 columns at the default font. */
+  /** Defaults to 48 columns, which is what 576 dots of 80mm paper holds. */
   readonly columns?: number;
-  readonly now?: Date;
 }
 
 export function renderTicket(
@@ -53,6 +75,7 @@ export function renderTicket(
 ): Buffer {
   const script = options.script ?? 'latin';
   const columns = options.columns ?? 48;
+  const placedTime = formatPlacedTime(payload.placedAt, payload.timezone);
   const parts: number[] = [];
 
   const push = (bytes: readonly number[]): void => {
@@ -75,7 +98,7 @@ export function renderTicket(
   line(`ROUND ${payload.round}`);
   push(COMMAND.alignLeft);
   line('-'.repeat(columns));
-  line(timeOf(payload.placedAt, options.now));
+  line(placedTime);
 
   for (const item of payload.items) {
     const name = script === 'latin' ? item.nameAlt : item.name;
@@ -99,11 +122,6 @@ export function renderTicket(
   push(COMMAND.feed(3));
   push(COMMAND.cut);
   return Buffer.from(parts);
-}
-
-function timeOf(placedAt: string, now: Date | undefined): string {
-  const date = now ?? new Date(placedAt);
-  return date.toISOString().slice(11, 16);
 }
 
 /**

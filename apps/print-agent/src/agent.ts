@@ -8,6 +8,8 @@ export interface AgentOptions {
   readonly client: PrintQueueClient;
   readonly printer: Printer;
   readonly script: PrintScript;
+  /** Paper width in dots: 576 for 80mm, 384 for 58mm. */
+  readonly widthDots: number;
   readonly log: (message: string) => void;
 }
 
@@ -20,7 +22,7 @@ export type PassResult = 'idle' | 'printed' | 'failed';
  * vanished.
  */
 export async function runOnce(options: AgentOptions): Promise<PassResult> {
-  const { client, printer, script, log } = options;
+  const { client, printer, script, widthDots, log } = options;
 
   const candidate = await client.next();
   if (!candidate) return 'idle';
@@ -31,8 +33,15 @@ export async function runOnce(options: AgentOptions): Promise<PassResult> {
   try {
     const rendered =
       script === 'arabic'
-        ? await renderArabic(job.payload)
-        : { bytes: renderTicket(job.payload, { script }), preview: undefined };
+        ? await renderArabic(job.payload, widthDots)
+        : {
+            bytes: renderTicket(job.payload, {
+              script,
+              // 12 dots per character at the printer's default font.
+              columns: Math.floor(widthDots / 12),
+            }),
+            preview: undefined,
+          };
     const bytes = rendered.bytes;
     await printer.send(bytes, `${job.kind.toLowerCase()}-${job.id}`, rendered.preview);
     await client.printed(job.id);
@@ -70,8 +79,9 @@ export async function runForever(options: AgentOptions & { pollMs: number }): Pr
  */
 async function renderArabic(
   payload: Parameters<typeof renderTicket>[0],
+  widthDots: number,
 ): Promise<{ bytes: Buffer; preview: Buffer }> {
-  const bitmap = await renderTicketBitmap(payload);
+  const bitmap = await renderTicketBitmap(payload, { widthDots });
   return { bytes: rasterCommand(bitmap), preview: bitmap.png };
 }
 

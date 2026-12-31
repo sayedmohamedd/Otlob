@@ -17,6 +17,8 @@ async function main(): Promise<void> {
   const deviceToken = process.env.KDS_DEVICE_TOKEN ?? 'dev-kds-token';
   const script = (process.env.PRINT_SCRIPT ?? 'latin') as PrintScript;
   const pollMs = Number(process.env.PRINT_POLL_MS ?? 2_000);
+  // 80mm paper is 576 dots at 203dpi, 58mm is 384.
+  const widthDots = Number(process.env.PRINT_WIDTH_DOTS ?? 576);
   const dryRunDir = process.env.DRY_RUN_DIR;
   const once = process.argv.includes('--once');
 
@@ -33,12 +35,13 @@ async function main(): Promise<void> {
   const log = (message: string): void => {
     console.info(`[print-agent] ${message}`);
   };
-  log(`queue ${apiBaseUrl}, printer ${printer.describe}, script ${script}`);
+  log(`queue ${apiBaseUrl}, printer ${printer.describe}, script ${script}, width ${widthDots}`);
 
   const options = {
     client: new PrintQueueClient({ apiBaseUrl, deviceToken }),
     printer,
     script,
+    widthDots,
     log,
     pollMs,
   };

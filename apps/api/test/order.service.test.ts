@@ -12,6 +12,7 @@ const session: SessionRow = {
   tableId: 'table-1',
   tableLabel: '12',
   status: 'OPEN',
+  timezone: 'Africa/Cairo',
   autoConfirmOrders: true,
   firstOrderAt: null,
 };

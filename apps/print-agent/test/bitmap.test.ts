@@ -9,6 +9,7 @@ const payload: KitchenTicketPrintPayload = {
   tableLabel: '12',
   round: 3,
   placedAt: '2026-12-31T10:49:00.000Z',
+  timezone: 'Africa/Cairo',
   items: [
     { quantity: 2, name: 'كفتة مشوية', nameAlt: 'Grilled kofta', note: 'بدون سمسم' },
     { quantity: 1, name: 'شاي بالنعناع', nameAlt: 'Mint tea', note: null },

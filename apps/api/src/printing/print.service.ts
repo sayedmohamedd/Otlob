@@ -108,6 +108,7 @@ export class PrintService {
       where: { id: ticketId },
       include: {
         station: { select: { name: true, printerId: true } },
+        branch: { select: { timezone: true } },
         // The English name lives on the order line, not on the ticket item.
         items: { include: { orderItem: { select: { nameSnapshotEn: true } } } },
       },
@@ -120,7 +121,7 @@ export class PrintService {
         branchId: scope.branchId,
         printerId: ticket.station.printerId,
         kind: 'KITCHEN_TICKET',
-        payload: buildPayload(ticket, ticket.station.name),
+        payload: buildPayload(ticket, ticket.station.name, ticket.branch.timezone),
         status: 'QUEUED',
       },
     });
@@ -143,6 +144,7 @@ export function buildPayload(
     }[];
   },
   stationName: string,
+  timezone: string,
 ): KitchenTicketPrintPayload {
   return {
     ticketId: ticket.id,
@@ -150,6 +152,7 @@ export function buildPayload(
     tableLabel: ticket.tableLabel,
     round: ticket.round,
     placedAt: ticket.createdAt.toISOString(),
+    timezone,
     items: ticket.items.map((item) => ({
       quantity: item.quantity,
       name: item.nameSnapshot,

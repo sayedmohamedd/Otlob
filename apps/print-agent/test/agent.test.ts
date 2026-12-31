@@ -20,6 +20,7 @@ const job: PrintJob = {
     tableLabel: '12',
     round: 3,
     placedAt: '2026-12-31T10:36:29.839Z',
+    timezone: 'Africa/Cairo',
     items: [{ quantity: 2, name: 'كفتة', nameAlt: 'Grilled kofta', note: null }],
   },
 };
@@ -51,6 +52,7 @@ describe('runOnce', () => {
       client: client as unknown as PrintQueueClient,
       printer: printer as unknown as Printer,
       script: 'latin',
+      widthDots: 576,
       log,
     });
 
@@ -69,6 +71,7 @@ describe('runOnce', () => {
       client: client as unknown as PrintQueueClient,
       printer: printer as unknown as Printer,
       script: 'latin',
+      widthDots: 576,
       log,
     });
 
@@ -83,6 +86,7 @@ describe('runOnce', () => {
       client: client as unknown as PrintQueueClient,
       printer: printer as unknown as Printer,
       script: 'latin',
+      widthDots: 576,
       log,
     });
 
@@ -104,6 +108,7 @@ describe('runOnce', () => {
       client: client as unknown as PrintQueueClient,
       printer: printer as unknown as Printer,
       script: 'latin',
+      widthDots: 576,
       log,
     });
 

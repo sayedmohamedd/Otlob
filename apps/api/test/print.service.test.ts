@@ -55,6 +55,7 @@ function harness(jobs: ReturnType<typeof job>[]) {
         round: 2,
         createdAt: new Date('2026-12-31T10:05:00.000Z'),
         station: { name: 'مشويات', printerId: null },
+        branch: { timezone: 'Africa/Cairo' },
         items: [
           {
             quantity: 2,
@@ -141,11 +142,13 @@ describe('buildPayload', () => {
         ],
       },
       'مشروبات',
+      'Africa/Cairo',
     );
     expect(payload).toEqual({
       ticketId: 't1',
       station: 'مشروبات',
       tableLabel: '7',
+      timezone: 'Africa/Cairo',
       round: 3,
       placedAt: '2026-12-31T10:00:00.000Z',
       items: [{ quantity: 1, name: 'شاي', nameAlt: 'Tea', note: null }],

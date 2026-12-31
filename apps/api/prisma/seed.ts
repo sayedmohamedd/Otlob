@@ -6,6 +6,14 @@
 import { createHash } from 'node:crypto';
 import { PrismaClient } from '../src/generated/prisma/index.js';
 
+// `pnpm db:seed` runs this with tsx, which does not read .env the way the API
+// does. Reading it here means the documented setup works with no exported vars.
+try {
+  process.loadEnvFile('.env');
+} catch {
+  // No .env file: the environment is expected to be complete already.
+}
+
 const prisma = new PrismaClient();
 const hashToken = (token: string): string => createHash('sha256').update(token).digest('hex');
 

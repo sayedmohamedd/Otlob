@@ -71,7 +71,7 @@ export default async function DevTablesPage() {
     <main className="min-h-dvh bg-paper px-6 py-10 text-ink">
       <div className="mx-auto flex max-w-[1100px] flex-col gap-8">
         <header className="flex flex-col gap-3 border-b border-ring pb-6">
-          <p className="w-fit rounded-md bg-brand px-3 py-1 text-[0.85rem] font-bold text-white">
+          <p className="w-fit rounded-md bg-brand px-3 py-1 text-[0.85rem] font-bold text-paper">
             DEV ONLY — not part of the customer flow
           </p>
           <h1 className="text-[2rem] font-bold">طاولات التطوير · Dev tables</h1>
@@ -84,7 +84,7 @@ export default async function DevTablesPage() {
         <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((row) => (
             <li key={row.id} className="flex gap-4 rounded-md border border-ring bg-card p-4">
-              <div className="flex h-[168px] w-[168px] shrink-0 items-center justify-center rounded-sm bg-white p-1">
+              <div className="flex h-[168px] w-[168px] shrink-0 items-center justify-center rounded-sm bg-card p-1">
                 {row.svg ? (
                   <div
                     className="h-full w-full [&>svg]:h-full [&>svg]:w-full"
